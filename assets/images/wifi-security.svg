@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="100%" height="100%">
+  <defs>
+    <linearGradient id="wifi-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0c4a6e" />
+      <stop offset="60%" stop-color="#0369a1" />
+      <stop offset="100%" stop-color="#0284c7" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#wifi-bg)" />
+  <g transform="translate(480, 110)">
+    <path d="M60 170 A 120 120 0 0 1 240 170" fill="none" stroke="#38bdf8" stroke-width="8" stroke-linecap="round" opacity="0.4"/>
+    <path d="M90 190 A 80 80 0 0 1 210 190" fill="none" stroke="#7dd3fc" stroke-width="8" stroke-linecap="round" opacity="0.7"/>
+    <path d="M120 210 A 40 40 0 0 1 180 210" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="150" cy="235" r="12" fill="#38bdf8"/>
+    <!-- Router box -->
+    <rect x="70" y="240" width="160" height="50" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/>
+    <circle cx="100" cy="265" r="4" fill="#22c55e"/>
+    <circle cx="120" cy="265" r="4" fill="#22c55e"/>
+    <circle cx="140" cy="265" r="4" fill="#38bdf8"/>
+    <circle cx="160" cy="265" r="4" fill="#38bdf8"/>
+  </g>
+  <rect x="60" y="80" width="140" height="34" rx="17" fill="#075985" stroke="#38bdf8" stroke-width="1.5" />
+  <text x="130" y="102" fill="#e0f2fe" font-family="system-ui, sans-serif" font-size="14" font-weight="700" text-anchor="middle">HOME NETWORK</text>
+  <text x="60" y="170" fill="#ffffff" font-family="system-ui, sans-serif" font-size="34" font-weight="800">How to Secure</text>
+  <text x="60" y="215" fill="#38bdf8" font-family="system-ui, sans-serif" font-size="34" font-weight="800">Your Home Wi-Fi Router</text>
+  <text x="60" y="260" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="16">WPA3 encryption, guest isolation &amp; DNS filtering</text>
+</svg>

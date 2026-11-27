@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bat-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#14532d" />
+      <stop offset="60%" stop-color="#166534" />
+      <stop offset="100%" stop-color="#15803d" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bat-bg)" />
+  <g transform="translate(500, 120)">
+    <rect x="40" y="40" width="180" height="90" rx="14" fill="#052e16" stroke="#4ade80" stroke-width="4"/>
+    <rect x="220" y="65" width="14" height="40" rx="4" fill="#4ade80"/>
+    <rect x="52" y="52" width="120" height="66" rx="8" fill="#22c55e"/>
+    <polygon points="120,60 100,85 115,85 105,110 135,80 120,80" fill="#ffffff"/>
+  </g>
+  <rect x="60" y="80" width="140" height="34" rx="17" fill="#166534" stroke="#4ade80" stroke-width="1.5" />
+  <text x="130" y="102" fill="#dcfce7" font-family="system-ui, sans-serif" font-size="14" font-weight="700" text-anchor="middle">HARDWARE CARE</text>
+  <text x="60" y="170" fill="#ffffff" font-family="system-ui, sans-serif" font-size="34" font-weight="800">MacBook &amp; Laptop</text>
+  <text x="60" y="215" fill="#86efac" font-family="system-ui, sans-serif" font-size="34" font-weight="800">Battery Longevity Guide</text>
+  <text x="60" y="260" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="16">Charge limits, cycle preservation &amp; thermal care</text>
+</svg>

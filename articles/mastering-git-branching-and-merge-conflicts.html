@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mastering Git Branching & Merge Conflicts (2025 Guide) - TheAITechVault</title>
+  <meta name="description" content="Visual guide to Git branching workflows: Git rebase vs merge, cherry-pick, resolving merge conflicts, interactive rebasing, and branch recovery with git reflog.">
+  <meta name="author" content="Alex Mercer">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "Mastering Git Branching and Merge Conflicts: A Visual Developer Guide",
+    "author": {
+      "@type": "Person",
+      "name": "Alex Mercer"
+    },
+    "datePublished": "2025-03-12",
+    "publisher": {
+      "@type": "Organization",
+      "name": "TheAITechVault"
+    },
+    "description": "Comprehensive practical tutorial explaining version control graphs, rebase mechanics, and conflict resolution."
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-container">
+      <a href="/index.html" class="logo">
+        <img src="/assets/images/logo.svg" alt="TheAITechVault Logo" width="32" height="32" style="border-radius: 8px;">
+        TheAITech<span>Vault</span>
+      </a>
+      <button class="mobile-menu-btn" aria-label="Toggle Menu">☰</button>
+      <nav>
+        <ul class="nav-links">
+          <li><a href="/index.html">Home</a></li>
+          <li><a href="/about.html">About</a></li>
+          <li><a href="/contact.html">Contact</a></li>
+          <li><a href="/privacy-policy.html">Privacy Policy</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <article class="article-wrapper">
+      <header class="article-header">
+        <span class="category-tag">Version Control</span>
+        <h1 class="article-title">Mastering Git Branching and Merge Conflicts: A Visual Developer Guide (2025)</h1>
+        <div class="article-meta">
+          <span>By <strong>Alex Mercer</strong></span>
+          <span>•</span>
+          <span>Published on March 12, 2025</span>
+          <span>•</span>
+          <span id="reading-time">10 min read</span>
+        </div>
+      </header>
+
+      <div style="margin-bottom: 2rem;">
+        <img src="/assets/images/git-branching.svg" alt="Mastering Git Branching and Merge Conflicts" style="width: 100%; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+      </div>
+
+      <div class="ad-slot-box">
+        <span class="ad-label">Advertisement</span>
+        <p style="color:#94a3b8; font-size:0.85rem;">[Google AdSense Responsive Top Banner]</p>
+      </div>
+
+      <div class="article-content">
+        <p>Few experiences induce panic in a junior or mid-level developer quite like opening a terminal and discovering a catastrophic merge conflict across 35 conflicting files: <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD ... ======= ... &gt;&gt;&gt;&gt;&gt;&gt;&gt; feature</code>.</p>
+
+        <p>Yet, Git is not magic or a black box; it is a straightforward Directed Acyclic Graph (DAG) of cryptographic SHA-1/SHA-256 commit snapshots. Once you understand how Git pointers move across commit trees, branching becomes an intuitive superpower rather than a source of anxiety.</p>
+
+        <div class="toc-box">
+          <h3>Table of Contents</h3>
+          <ul>
+            <li><a href="#how-git-stores-commits">1. How Git Actually Stores Commits (Blobs, Trees, and Pointers)</a></li>
+            <li><a href="#merge-vs-rebase">2. Git Merge vs. Git Rebase: The Eternal Architectural Debate</a></li>
+            <li><a href="#resolving-conflicts">3. Step-by-Step Anatomy of Resolving a Merge Conflict</a></li>
+            <li><a href="#interactive-rebase">4. Tidying Commit History with Interactive Rebase (git rebase -i)</a></li>
+            <li><a href="#git-reflog">5. The Ultimate Safety Net: Recovering "Lost" Commits with git reflog</a></li>
+          </ul>
+        </div>
+
+        <h2 id="how-git-stores-commits">1. How Git Actually Stores Commits</h2>
+        <p>A Git branch is not an expensive copy of your project folder. A branch in Git is simply a 41-byte plain-text pointer file stored in <code>.git/refs/heads/</code> containing the 40-character commit hash of the latest commit. Creating a new branch with <code>git branch feature-login</code> takes less than 2 milliseconds because Git only writes a single 40-character hash to disk.</p>
+
+        <h2 id="merge-vs-rebase">2. Git Merge vs. Git Rebase</h2>
+        <ul>
+          <li><strong>git merge:</strong> Preserves the exact chronological historical record. It creates a brand new "Merge Commit" with two parent commits. While 100% safe, it can make <code>git log</code> look like a tangled subway map in large enterprise teams.</li>
+          <li><strong>git rebase:</strong> Rewrites history by moving the base of your feature branch to the tip of main. It creates a beautiful, clean, perfectly linear commit history. <em>Rule: Never rebase commits that have already been pushed to a shared public branch.</em></li>
+        </ul>
+
+        <div class="callout-box">
+          <h4>Golden Recovery Command</h4>
+          <p>If you accidentally run <code>git reset --hard</code> and lose three days of work, run <code>git reflog</code>. Git retains every HEAD pointer movement for 90 days. Locate your commit SHA and run <code>git branch recovery-branch &lt;SHA&gt;</code> to restore your code instantly.</p>
+        </div>
+
+        <div class="ad-slot-box">
+          <span class="ad-label">Advertisement</span>
+          <p style="color:#94a3b8; font-size:0.85rem;">[Google AdSense In-Article Responsive Banner]</p>
+        </div>
+
+        <h2 id="resolving-conflicts">3. Step-by-Step Anatomy of Resolving a Merge Conflict</h2>
+        <p>A conflict happens only when two branches modify the <em>exact same lines</em> in a file since their common ancestor.</p>
+        <ol>
+          <li>Open the conflicted file in VS Code. Use the inline CodeLens buttons: <strong>Accept Current Change</strong>, <strong>Accept Incoming Change</strong>, or <strong>Accept Both</strong>.</li>
+          <li>Remove all conflict markers (<code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code>=======</code>, <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>).</li>
+          <li>Run your test suite to verify code compiles.</li>
+          <li>Stage the resolved file: <code>git add path/to/file.ts</code>.</li>
+          <li>Finalize: <code>git commit</code> (or <code>git rebase --continue</code>).</li>
+        </ol>
+      </div>
+
+      <div class="author-bio">
+        <div class="author-avatar">AM</div>
+        <div>
+          <h4 style="color: #0f172a; margin-bottom: 0.25rem;">Alex Mercer</h4>
+          <p style="font-size: 0.9rem; color: #64748b; margin: 0;">Senior Technology Editor at TheAITechVault. Alex has spent 9+ years testing cloud architecture, SaaS tools, and workflow automation for modern developers and remote teams.</p>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div class="footer-col">
+        <h4>TheAITechVault</h4>
+        <p>Empowering professionals, creators, and developers with actionable guides on AI tools, productivity software, and digital security.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="/index.html">Home</a></li>
+          <li><a href="/about.html">About Us</a></li>
+          <li><a href="/contact.html">Contact Us</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Legal & Compliance</h4>
+        <ul>
+          <li><a href="/privacy-policy.html">Privacy Policy</a></li>
+          <li><a href="/terms.html">Terms of Service</a></li>
+          <li><a href="/disclaimer.html">Disclaimer</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2025 TheAITechVault. All rights reserved.</p>
+      <p>Built for clarity, speed, and trusted tech knowledge.</p>
+    </div>
+  </footer>
+  <script src="/assets/js/analytics.js"></script>
+  <script src="/assets/js/main.js"></script>
+</body>
+</html>

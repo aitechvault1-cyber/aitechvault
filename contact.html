@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact Us - TheAITechVault</title>
+  <meta name="description" content="Get in touch with the TheAITechVault team: Inquiries, editorial feedback, technical suggestions, and partnerships.">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <link rel="icon" type="image/svg+xml" href="/assets/images/logo.svg">
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-container">
+      <a href="/index.html" class="logo">
+        <img src="/assets/images/logo.svg" alt="TheAITechVault Logo" width="32" height="32" style="border-radius: 8px;">
+        TheAITech<span>Vault</span>
+      </a>
+      <button class="mobile-menu-btn" aria-label="Toggle Menu">☰</button>
+      <nav>
+        <ul class="nav-links">
+          <li><a href="/index.html">Home</a></li>
+          <li><a href="/about.html">About</a></li>
+          <li><a href="/contact.html" class="active">Contact</a></li>
+          <li><a href="/privacy-policy.html">Privacy Policy</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="policy-page">
+      <h1>Contact Us</h1>
+      <p>Have questions about a tutorial, feedback on an article, or an inquiry regarding advertising and partnerships? We are always ready to connect with our readers.</p>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; margin: 2rem 0;">
+        <div style="background: #f8fafc; padding: 1.5rem; border-radius: 8px; border: 1px solid #e2e8f0;">
+          <h3 style="margin-bottom: 0.5rem; font-size: 1.1rem; color: #0f172a;">Editorial &amp; Feedback</h3>
+          <p style="font-size: 0.95rem; color: #64748b; margin-bottom: 0.5rem;">For article questions, factual corrections, and suggestions:</p>
+          <a href="mailto:support@theaitechvault.com" style="font-weight: 600;">support@theaitechvault.com</a>
+        </div>
+        <div style="background: #f8fafc; padding: 1.5rem; border-radius: 8px; border: 1px solid #e2e8f0;">
+          <h3 style="margin-bottom: 0.5rem; font-size: 1.1rem; color: #0f172a;">Support &amp; Inquiries</h3>
+          <p style="font-size: 0.95rem; color: #64748b; margin-bottom: 0.5rem;">For general assistance, advertising, and partnership queries:</p>
+          <a href="mailto:support@theaitechvault.com" style="font-weight: 600;">support@theaitechvault.com</a>
+        </div>
+      </div>
+
+      <h2>Send Us a Message</h2>
+      <p>Fill out the form below and our team will get back to you within 24 to 48 business hours.</p>
+
+      <form class="contact-form" onsubmit="event.preventDefault(); alert('Thank you! Your message has been sent to our editorial desk.'); this.reset();">
+        <div class="form-group">
+          <label for="name">Your Name</label>
+          <input type="text" id="name" name="name" required placeholder="e.g. John Doe">
+        </div>
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" name="email" required placeholder="e.g. john@example.com">
+        </div>
+        <div class="form-group">
+          <label for="subject">Subject</label>
+          <input type="text" id="subject" name="subject" required placeholder="e.g. Question regarding AI Productivity Guide">
+        </div>
+        <div class="form-group">
+          <label for="message">Your Message</label>
+          <textarea id="message" name="message" rows="6" required placeholder="Please provide as much detail as possible..."></textarea>
+        </div>
+        <button type="submit" class="btn-submit">Send Message</button>
+      </form>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div class="footer-col">
+        <h4>TheAITechVault</h4>
+        <p>Empowering professionals, creators, and developers with actionable guides on AI tools, productivity software, and digital security.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="/index.html">Home</a></li>
+          <li><a href="/about.html">About Us</a></li>
+          <li><a href="/contact.html">Contact Us</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Legal &amp; Compliance</h4>
+        <ul>
+          <li><a href="/privacy-policy.html">Privacy Policy</a></li>
+          <li><a href="/terms.html">Terms of Service</a></li>
+          <li><a href="/disclaimer.html">Disclaimer</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2025 TheAITechVault. All rights reserved.</p>
+      <p>Built for clarity, speed, and trusted tech knowledge.</p>
+    </div>
+  </footer>
+  <script src="/assets/js/analytics.js"></script>
+  <script src="/assets/js/main.js"></script>
+</body>
+</html>

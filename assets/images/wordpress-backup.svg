@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="100%" height="100%">
+  <defs>
+    <linearGradient id="wp-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="60%" stop-color="#1e3a8a" />
+      <stop offset="100%" stop-color="#0284c7" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#wp-bg)" />
+  <g transform="translate(500, 110)">
+    <circle cx="120" cy="110" r="70" fill="#1e293b" stroke="#38bdf8" stroke-width="4"/>
+    <path d="M120 70 L120 130 M95 105 L120 130 L145 105" stroke="#38bdf8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="85" y1="150" x2="155" y2="150" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <rect x="60" y="80" width="140" height="34" rx="17" fill="#1e3a8a" stroke="#38bdf8" stroke-width="1.5" />
+  <text x="130" y="102" fill="#e0f2fe" font-family="system-ui, sans-serif" font-size="14" font-weight="700" text-anchor="middle">WEB HOSTING</text>
+  <text x="60" y="170" fill="#ffffff" font-family="system-ui, sans-serif" font-size="34" font-weight="800">How to Backup</text>
+  <text x="60" y="215" fill="#38bdf8" font-family="system-ui, sans-serif" font-size="34" font-weight="800">WordPress Automatically</text>
+  <text x="60" y="260" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="16">Disaster recovery, database dumps &amp; off-site cloud sync</text>
+</svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="100%" height="100%">
+  <defs>
+    <linearGradient id="vid-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4c0519" />
+      <stop offset="60%" stop-color="#881337" />
+      <stop offset="100%" stop-color="#9f1239" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#vid-bg)" />
+  <g transform="translate(500, 120)">
+    <rect x="30" y="30" width="200" height="140" rx="12" fill="#1e1b4b" stroke="#f43f5e" stroke-width="3"/>
+    <polygon points="110,75 160,100 110,125" fill="#f43f5e"/>
+    <circle cx="130" cy="100" r="45" fill="none" stroke="#fda4af" stroke-width="2" stroke-dasharray="8 6"/>
+  </g>
+  <rect x="60" y="80" width="140" height="34" rx="17" fill="#881337" stroke="#f43f5e" stroke-width="1.5" />
+  <text x="130" y="102" fill="#ffe4e6" font-family="system-ui, sans-serif" font-size="14" font-weight="700" text-anchor="middle">CREATIVE AI</text>
+  <text x="60" y="170" fill="#ffffff" font-family="system-ui, sans-serif" font-size="34" font-weight="800">Best AI Video</text>
+  <text x="60" y="215" fill="#fb7185" font-family="system-ui, sans-serif" font-size="34" font-weight="800">Generators in 2025</text>
+  <text x="60" y="260" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="16">Runway Gen-3, Kling, Luma &amp; Sora Tested</text>
+</svg>

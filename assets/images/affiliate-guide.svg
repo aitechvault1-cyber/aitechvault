@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="100%" height="100%">
+  <defs>
+    <linearGradient id="aff-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#064e3b" />
+      <stop offset="60%" stop-color="#047857" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#aff-bg)" />
+  <g transform="translate(480, 100)">
+    <circle cx="120" cy="110" r="70" fill="#065f46" stroke="#6ee7b7" stroke-width="4"/>
+    <text x="120" y="130" fill="#ffffff" font-family="system-ui, sans-serif" font-size="54" font-weight="bold" text-anchor="middle">$</text>
+    <circle cx="170" cy="65" r="24" fill="#10b981" stroke="#ffffff" stroke-width="2"/>
+    <path d="M165 65 L175 65 M170 60 L170 70" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <rect x="60" y="80" width="140" height="34" rx="17" fill="#065f46" stroke="#6ee7b7" stroke-width="1.5" />
+  <text x="130" y="102" fill="#d1fae5" font-family="system-ui, sans-serif" font-size="14" font-weight="700" text-anchor="middle">ONLINE MONETIZATION</text>
+  <text x="60" y="170" fill="#ffffff" font-family="system-ui, sans-serif" font-size="34" font-weight="800">Affiliate Marketing</text>
+  <text x="60" y="215" fill="#6ee7b7" font-family="system-ui, sans-serif" font-size="34" font-weight="800">for Tech Publishers</text>
+  <text x="60" y="260" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="16">Combine Google AdSense with high-ticket SaaS partnerships</text>
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="100%" height="100%">
+  <defs>
+    <linearGradient id="py-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#14532d" />
+      <stop offset="60%" stop-color="#166534" />
+      <stop offset="100%" stop-color="#1e3a8a" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#py-bg)" />
+  <g transform="translate(480, 110)">
+    <rect x="20" y="20" width="230" height="150" rx="12" fill="#0f172a" stroke="#22c55e" stroke-width="2"/>
+    <text x="40" y="60" fill="#22c55e" font-family="monospace" font-size="15">import openai</text>
+    <text x="40" y="90" fill="#38bdf8" font-family="monospace" font-size="15">client = OpenAI()</text>
+    <text x="40" y="120" fill="#facc15" font-family="monospace" font-size="15">response = client...</text>
+    <circle cx="215" cy="135" r="14" fill="#10b981"/>
+    <text x="215" y="140" fill="#ffffff" font-size="14" font-weight="bold" text-anchor="middle">✓</text>
+  </g>
+  <rect x="60" y="80" width="140" height="34" rx="17" fill="#166534" stroke="#4ade80" stroke-width="1.5" />
+  <text x="130" y="102" fill="#dcfce7" font-family="system-ui, sans-serif" font-size="14" font-weight="700" text-anchor="middle">AI &amp; PYTHON</text>
+  <text x="60" y="170" fill="#ffffff" font-family="system-ui, sans-serif" font-size="34" font-weight="800">How to Use ChatGPT</text>
+  <text x="60" y="215" fill="#4ade80" font-family="system-ui, sans-serif" font-size="34" font-weight="800">API in Python (2025)</text>
+  <text x="60" y="260" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="16">Build intelligent bots, extract data &amp; automate scripts</text>
+</svg>

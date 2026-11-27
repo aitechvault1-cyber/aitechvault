@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="100%" height="100%">
+  <defs>
+    <linearGradient id="cloud-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#022c22" />
+      <stop offset="60%" stop-color="#064e3b" />
+      <stop offset="100%" stop-color="#065f46" />
+    </linearGradient>
+    <linearGradient id="shield-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34d399" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#cloud-bg)" />
+  <!-- Background Circles -->
+  <circle cx="600" cy="225" r="160" fill="#047857" opacity="0.15" />
+  <circle cx="600" cy="225" r="110" fill="#047857" opacity="0.25" />
+  <!-- Cloud & Shield Vector -->
+  <g transform="translate(480, 110)">
+    <!-- Cloud Path -->
+    <path d="M70 120 C 70 80, 110 50, 150 70 C 180 40, 230 50, 240 90 C 270 90, 290 120, 280 150 C 290 180, 260 210, 230 210 L 80 210 C 40 210, 20 170, 50 140 C 45 130, 55 120, 70 120 Z" fill="#065f46" stroke="#10b981" stroke-width="2" opacity="0.8"/>
+    <!-- Lock Shield in front -->
+    <path d="M160 110 L220 140 L220 200 C220 240, 160 270, 160 270 C160 270, 100 240, 100 200 L100 140 Z" fill="url(#shield-grad)" />
+    <!-- Keyhole -->
+    <circle cx="160" cy="180" r="12" fill="#022c22" />
+    <path d="M155 185 L165 185 L168 215 L152 215 Z" fill="#022c22" />
+  </g>
+  <rect x="60" y="80" width="140" height="34" rx="17" fill="#064e3b" stroke="#34d399" stroke-width="1.5" />
+  <text x="130" y="102" fill="#a7f3d0" font-family="system-ui, sans-serif" font-size="14" font-weight="700" text-anchor="middle">CLOUD &amp; SECURITY</text>
+  <text x="60" y="170" fill="#ffffff" font-family="system-ui, sans-serif" font-size="34" font-weight="800">Cloud Storage</text>
+  <text x="60" y="215" fill="#34d399" font-family="system-ui, sans-serif" font-size="34" font-weight="800">Security &amp; 3-2-1 Backups</text>
+  <text x="60" y="260" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="16">Protect critical data from ransomware &amp; breaches</text>
+</svg>

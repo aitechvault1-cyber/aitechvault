@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="100%" height="100%">
+  <defs>
+    <linearGradient id="dev-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#042f2e" />
+      <stop offset="60%" stop-color="#115e59" />
+      <stop offset="100%" stop-color="#0f766e" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#dev-bg)" />
+  <g transform="translate(480, 110)">
+    <!-- Code Editor Window -->
+    <rect x="50" y="50" width="220" height="150" rx="10" fill="#0f172a" stroke="#2dd4bf" stroke-width="2"/>
+    <circle cx="70" cy="65" r="4" fill="#ef4444"/>
+    <circle cx="85" cy="65" r="4" fill="#f59e0b"/>
+    <circle cx="100" cy="65" r="4" fill="#10b981"/>
+    <!-- Code Lines -->
+    <line x1="70" y1="90" x2="130" y2="90" stroke="#2dd4bf" stroke-width="3" stroke-linecap="round"/>
+    <line x1="140" y1="90" x2="190" y2="90" stroke="#f472b6" stroke-width="3" stroke-linecap="round"/>
+    <line x1="85" y1="110" x2="160" y2="110" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+    <line x1="85" y1="130" x2="220" y2="130" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>
+    <line x1="70" y1="150" x2="120" y2="150" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <rect x="60" y="80" width="140" height="34" rx="17" fill="#115e59" stroke="#2dd4bf" stroke-width="1.5" />
+  <text x="130" y="102" fill="#ccfbf1" font-family="system-ui, sans-serif" font-size="14" font-weight="700" text-anchor="middle">DEVELOPER TOOLS</text>
+  <text x="60" y="170" fill="#ffffff" font-family="system-ui, sans-serif" font-size="34" font-weight="800">Top 10 Free Developer</text>
+  <text x="60" y="215" fill="#2dd4bf" font-family="system-ui, sans-serif" font-size="34" font-weight="800">&amp; Web Creator Tools</text>
+  <text x="60" y="260" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="16">VS Code, Bruno, Supabase, Cloudflare Pages &amp; Vercel</text>
+</svg>

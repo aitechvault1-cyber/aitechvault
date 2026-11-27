@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Linux Command Line Cheat Sheet: Essential Terminal Guide - TheAITechVault</title>
+  <meta name="description" content="50 essential Linux terminal commands explained with practical examples: file management, permissions, SSH, system processes, and network diagnostics.">
+  <meta name="author" content="Elena Rostova">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "Linux Command Line Cheat Sheet: 50 Essential Terminal Commands",
+    "author": {
+      "@type": "Person",
+      "name": "Elena Rostova"
+    },
+    "datePublished": "2025-02-12",
+    "publisher": {
+      "@type": "Organization",
+      "name": "TheAITechVault"
+    },
+    "description": "Comprehensive reference guide and tutorial for developers mastering bash and Linux command-line servers."
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-container">
+      <a href="/index.html" class="logo">
+        <img src="/assets/images/logo.svg" alt="TheAITechVault Logo" width="32" height="32" style="border-radius: 8px;">
+        TheAITech<span>Vault</span>
+      </a>
+      <button class="mobile-menu-btn" aria-label="Toggle Menu">☰</button>
+      <nav>
+        <ul class="nav-links">
+          <li><a href="/index.html">Home</a></li>
+          <li><a href="/about.html">About</a></li>
+          <li><a href="/contact.html">Contact</a></li>
+          <li><a href="/privacy-policy.html">Privacy Policy</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <article class="article-wrapper">
+      <header class="article-header">
+        <span class="category-tag">Linux & Servers</span>
+        <h1 class="article-title">Linux Command Line Cheat Sheet: 50 Essential Terminal Commands for Beginners</h1>
+        <div class="article-meta">
+          <span>By <strong>Elena Rostova</strong></span>
+          <span>•</span>
+          <span>Published on February 12, 2025</span>
+          <span>•</span>
+          <span id="reading-time">11 min read</span>
+        </div>
+      </header>
+
+      <div style="margin-bottom: 2rem;">
+        <img src="/assets/images/linux-terminal.svg" alt="Linux Command Line Cheat Sheet" style="width: 100%; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+      </div>
+
+      <div class="ad-slot-box">
+        <span class="ad-label">Advertisement</span>
+        <p style="color:#94a3b8; font-size:0.85rem;">[Google AdSense Responsive Top Banner]</p>
+      </div>
+
+      <div class="article-content">
+        <p>Whether you are configuring an Amazon EC2 instance, debugging a Docker container, deploying a Next.js web application, or experimenting with a Raspberry Pi, the Linux command line is the universal language of modern cloud infrastructure.</p>
+
+        <p>While GUIs are friendly, the terminal offers unparalleled automation, raw speed, and scriptability. In this practical reference cheat sheet, we break down the 50 most essential commands every modern developer and system administrator relies on daily.</p>
+
+        <div class="toc-box">
+          <h3>Table of Contents</h3>
+          <ul>
+            <li><a href="#navigation">1. Directory Navigation & File Operations</a></li>
+            <li><a href="#permissions">2. File Permissions & Ownership (chmod, chown)</a></li>
+            <li><a href="#system-info">3. System Monitoring & Process Management (top, htop, ps)</a></li>
+            <li><a href="#networking">4. Networking & Remote Access (curl, ping, ssh, ss)</a></li>
+            <li><a href="#text-processing">5. Text Processing & Searching (grep, find, sed, awk)</a></li>
+            <li><a href="#package-management">6. Package Management & Service Daemons (systemctl)</a></li>
+          </ul>
+        </div>
+
+        <h2 id="navigation">1. Directory Navigation & File Operations</h2>
+        <ul>
+          <li><code>pwd</code>: Print working directory path.</li>
+          <li><code>ls -la</code>: List all files including hidden dotfiles with permissions and byte sizes.</li>
+          <li><code>cd /var/www</code>: Change directory to designated path.</li>
+          <li><code>mkdir -p project/src/components</code>: Create nested folder structures in one command.</li>
+          <li><code>cp -r source/ destination/</code>: Recursively copy entire folder structures.</li>
+          <li><code>rm -rf build/</code>: Recursively force-delete a directory. (Use with caution).</li>
+        </ul>
+
+        <h2 id="permissions">2. File Permissions & Ownership</h2>
+        <p>Linux permissions are represented by read (4), write (2), and execute (1) octal bits across User, Group, and Others.</p>
+        <div class="callout-box">
+          <h4>Essential Permission Commands</h4>
+          <p><code>chmod 600 id_ed25519</code> &rarr; Restricts SSH private key to read/write for owner only (required by SSH clients).<br>
+          <code>chmod +x deploy.sh</code> &rarr; Grants executable permission to a bash script.</p>
+        </div>
+
+        <div class="ad-slot-box">
+          <span class="ad-label">Advertisement</span>
+          <p style="color:#94a3b8; font-size:0.85rem;">[Google AdSense In-Article Responsive Banner]</p>
+        </div>
+
+        <h2 id="system-info">3. System Monitoring & Process Management</h2>
+        <ul>
+          <li><code>htop</code>: Interactive visual process viewer and CPU/RAM monitor.</li>
+          <li><code>df -h</code>: Show human-readable free disk storage across mounted drives.</li>
+          <li><code>free -m</code>: Display real-time available and cached RAM in megabytes.</li>
+          <li><code>kill -9 &lt;PID&gt;</code>: Force kill a runaway process by its process ID.</li>
+        </ul>
+
+        <h2 id="networking">4. Networking & Remote Access</h2>
+        <ul>
+          <li><code>curl -I https://example.com</code>: Inspect HTTP response headers.</li>
+          <li><code>ssh -i key.pem ubuntu@192.168.1.50</code>: Securely connect to a remote cloud server.</li>
+          <li><code>ss -tulpn</code>: List all active listening TCP/UDP ports and daemon processes.</li>
+        </ul>
+      </div>
+
+      <div class="author-bio">
+        <div class="author-avatar">ER</div>
+        <div>
+          <h4 style="color: #0f172a; margin-bottom: 0.25rem;">Elena Rostova</h4>
+          <p style="font-size: 0.9rem; color: #64748b; margin: 0;">Cybersecurity Researcher & Infrastructure Architect at TheAITechVault. Elena specializes in data encryption, zero-trust network models, and enterprise disaster recovery.</p>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div class="footer-col">
+        <h4>TheAITechVault</h4>
+        <p>Empowering professionals, creators, and developers with actionable guides on AI tools, productivity software, and digital security.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="/index.html">Home</a></li>
+          <li><a href="/about.html">About Us</a></li>
+          <li><a href="/contact.html">Contact Us</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Legal & Compliance</h4>
+        <ul>
+          <li><a href="/privacy-policy.html">Privacy Policy</a></li>
+          <li><a href="/terms.html">Terms of Service</a></li>
+          <li><a href="/disclaimer.html">Disclaimer</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2025 TheAITechVault. All rights reserved.</p>
+      <p>Built for clarity, speed, and trusted tech knowledge.</p>
+    </div>
+  </footer>
+  <script src="/assets/js/analytics.js"></script>
+  <script src="/assets/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="100%" height="100%">
+  <defs>
+    <linearGradient id="note-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4a044e" />
+      <stop offset="60%" stop-color="#701a75" />
+      <stop offset="100%" stop-color="#831843" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#note-bg)" />
+  <g transform="translate(500, 110)">
+    <rect x="40" y="30" width="180" height="150" rx="12" fill="#1e1b4b" stroke="#f472b6" stroke-width="2"/>
+    <circle cx="80" cy="70" r="14" fill="#a855f7"/>
+    <circle cx="170" cy="70" r="14" fill="#ec4899"/>
+    <circle cx="125" cy="130" r="18" fill="#38bdf8"/>
+    <line x1="80" y1="70" x2="125" y2="130" stroke="#f472b6" stroke-width="2"/>
+    <line x1="170" y1="70" x2="125" y2="130" stroke="#f472b6" stroke-width="2"/>
+  </g>
+  <rect x="60" y="80" width="140" height="34" rx="17" fill="#701a75" stroke="#f472b6" stroke-width="1.5" />
+  <text x="130" y="102" fill="#fce7f3" font-family="system-ui, sans-serif" font-size="14" font-weight="700" text-anchor="middle">SECOND BRAIN</text>
+  <text x="60" y="170" fill="#ffffff" font-family="system-ui, sans-serif" font-size="34" font-weight="800">Best Open-Source</text>
+  <text x="60" y="215" fill="#f472b6" font-family="system-ui, sans-serif" font-size="34" font-weight="800">Note-Taking Apps</text>
+  <text x="60" y="260" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="16">Obsidian, Logseq &amp; Joplin: Offline markdown vaults</text>
+</svg>
