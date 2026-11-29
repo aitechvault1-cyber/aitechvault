@@ -1,0 +1,182 @@
+{
+  "deepseek-v3-vs-chatgpt-benchmark": {
+    "author": "Igor Omilaev",
+    "author_url": "https://unsplash.com/@omilaev",
+    "alt": "a computer chip with the letter a on top of it",
+    "file": "/assets/images/unsplash/deepseek-v3-vs-chatgpt-benchmark.jpg"
+  },
+  "cursor-ai-vs-github-copilot-guide": {
+    "author": "Mohammad Rahmani",
+    "author_url": "https://unsplash.com/@afgprogrammer",
+    "alt": "Computer screen displaying HTML code for a web development project",
+    "file": "/assets/images/unsplash/cursor-ai-vs-github-copilot-guide.jpg"
+  },
+  "building-local-ai-agent-ollama-langchain": {
+    "author": "Domaintechnik",
+    "author_url": "https://unsplash.com/@fslfsl",
+    "alt": "Server rack with blinking green lights",
+    "file": "/assets/images/unsplash/building-local-ai-agent-ollama-langchain.jpg"
+  },
+  "claude-3-5-sonnet-prompt-engineering-guide": {
+    "author": "Growtika",
+    "author_url": "https://unsplash.com/@growtika",
+    "alt": "an abstract image of a sphere with dots and lines",
+    "file": "/assets/images/unsplash/claude-3-5-sonnet-prompt-engineering-guide.jpg"
+  },
+  "ai-voice-cloning-tools-comparison-2025": {
+    "author": "James Kovin",
+    "author_url": "https://unsplash.com/@james2k",
+    "alt": "black and green audio mixer",
+    "file": "/assets/images/unsplash/ai-voice-cloning-tools-comparison-2025.jpg"
+  },
+  "how-to-fine-tune-llm-on-custom-data": {
+    "author": "Luke Chesser",
+    "author_url": "https://unsplash.com/@lukechesser",
+    "alt": "graphs of performance analytics on a laptop screen",
+    "file": "/assets/images/unsplash/how-to-fine-tune-llm-on-custom-data.jpg"
+  },
+  "best-ai-agents-for-business-automation": {
+    "author": "Luca Bravo",
+    "author_url": "https://unsplash.com/@lucabravo",
+    "alt": "Apple MacBook beside computer mouse on table",
+    "file": "/assets/images/unsplash/best-ai-agents-for-business-automation.jpg"
+  },
+  "midjourney-v6-vs-flux1-ai-image-generation": {
+    "author": "Alexander Grey",
+    "author_url": "https://unsplash.com/@sharonmccutcheon",
+    "alt": "green purple and orange abstract painting",
+    "file": "/assets/images/unsplash/midjourney-v6-vs-flux1-ai-image-generation.jpg"
+  },
+  "chatgpt-canvas-vs-claude-artifacts-productivity": {
+    "author": "Domenico Loia",
+    "author_url": "https://unsplash.com/@domenicoloia",
+    "alt": "MacBook Pro on table beside white iMac and Magic Mouse",
+    "file": "/assets/images/unsplash/chatgpt-canvas-vs-claude-artifacts-productivity.jpg"
+  },
+  "how-to-build-rag-pipeline-python": {
+    "author": "Florian Olivo",
+    "author_url": "https://unsplash.com/@florianolv",
+    "alt": "lines of HTML codes",
+    "file": "/assets/images/unsplash/how-to-build-rag-pipeline-python.jpg"
+  },
+  "passkeys-vs-passwords-complete-migration-guide": {
+    "author": "Onur Binay",
+    "author_url": "https://unsplash.com/@onurbinay",
+    "alt": "a person holding a phone",
+    "file": "/assets/images/unsplash/passkeys-vs-passwords-complete-migration-guide.jpg"
+  },
+  "hardware-security-keys-yubikey-guide": {
+    "author": "Sara Kurfe\u00df",
+    "author_url": "https://unsplash.com/@stereophototyp",
+    "alt": "black thumb drive",
+    "file": "/assets/images/unsplash/hardware-security-keys-yubikey-guide.jpg"
+  },
+  "phishing-detection-ai-tools-for-email-security": {
+    "author": "FlyD",
+    "author_url": "https://unsplash.com/@flyd2069",
+    "alt": "red padlock on black computer keyboard",
+    "file": "/assets/images/unsplash/phishing-detection-ai-tools-for-email-security.jpg"
+  },
+  "ransomware-defense-playbook-for-small-business": {
+    "author": "Kevin Ache",
+    "author_url": "https://unsplash.com/@kevinache",
+    "alt": "a rack of servers in a server room",
+    "file": "/assets/images/unsplash/ransomware-defense-playbook-for-small-business.jpg"
+  },
+  "best-open-source-firewalls-pfsense-opnsense": {
+    "author": "Scott Rodgerson",
+    "author_url": "https://unsplash.com/@scottrodgerson",
+    "alt": "a bunch of blue wires connected to each other",
+    "file": "/assets/images/unsplash/best-open-source-firewalls-pfsense-opnsense.jpg"
+  },
+  "browser-fingerprinting-protection-guide": {
+    "author": "Tarik Haiga",
+    "author_url": "https://unsplash.com/@tar1k",
+    "alt": "A Guy Fawkes mask with an anarchy symbol on a black background",
+    "file": "/assets/images/unsplash/browser-fingerprinting-protection-guide.jpg"
+  },
+  "securing-home-smart-iot-devices": {
+    "author": "Sebastian Scholz (Nuki)",
+    "author_url": "https://unsplash.com/@sebastian_s",
+    "alt": "gold Apple iPhone smartphone held at the door",
+    "file": "/assets/images/unsplash/securing-home-smart-iot-devices.jpg"
+  },
+  "end-to-end-encrypted-messaging-apps-comparison": {
+    "author": "Dan Nelson",
+    "author_url": "https://unsplash.com/@danny144",
+    "alt": "A smartphone displaying a security lock icon on a wooden desk with a succulent",
+    "file": "/assets/images/unsplash/end-to-end-encrypted-messaging-apps-comparison.jpg"
+  },
+  "cloud-security-posture-management-cspm-guide": {
+    "author": "Kevin Ache",
+    "author_url": "https://unsplash.com/@kevinache",
+    "alt": "a rack of servers in a server room",
+    "file": "/assets/images/unsplash/cloud-security-posture-management-cspm-guide.jpg"
+  },
+  "ethical-hacking-penetration-testing-tools-beginners": {
+    "author": "Markus Spiske",
+    "author_url": "https://unsplash.com/@markusspiske",
+    "alt": "Matrix movie still",
+    "file": "/assets/images/unsplash/ethical-hacking-penetration-testing-tools-beginners.jpg"
+  },
+  "kubernetes-vs-docker-swarm-architecture-comparison": {
+    "author": "Growtika",
+    "author_url": "https://unsplash.com/@growtika",
+    "alt": "3D render of cloud computing concept",
+    "file": "/assets/images/unsplash/kubernetes-vs-docker-swarm-architecture-comparison.jpg"
+  },
+  "terraform-vs-opentofu-infrastructure-as-code": {
+    "author": "Amsterdam City Archives",
+    "author_url": "https://unsplash.com/@amsterdamcityarchives",
+    "alt": "A blueprint of a building with a bunch of windows",
+    "file": "/assets/images/unsplash/terraform-vs-opentofu-infrastructure-as-code.jpg"
+  },
+  "serverless-vs-dedicated-vps-hosting-cost-analysis": {
+    "author": "Erik Mclean",
+    "author_url": "https://unsplash.com/@introspectivedsgn",
+    "alt": "empty lighted hallway",
+    "file": "/assets/images/unsplash/serverless-vs-dedicated-vps-hosting-cost-analysis.jpg"
+  },
+  "ci-cd-pipeline-automation-github-actions-docker": {
+    "author": "Fotis Fotopoulos",
+    "author_url": "https://unsplash.com/@ffstop",
+    "alt": "A smartphone displaying music on a desk with computer monitors showing code",
+    "file": "/assets/images/unsplash/ci-cd-pipeline-automation-github-actions-docker.jpg"
+  },
+  "cloudflare-workers-vs-aws-lambda-edge-computing": {
+    "author": "2H Media",
+    "author_url": "https://unsplash.com/@2hmedia",
+    "alt": "a person holding a blue and white object in their hand",
+    "file": "/assets/images/unsplash/cloudflare-workers-vs-aws-lambda-edge-computing.jpg"
+  },
+  "optimizing-postgresql-performance-database-tuning": {
+    "author": "Domaintechnik",
+    "author_url": "https://unsplash.com/@fslfsl",
+    "alt": "Server rack with blinking green lights",
+    "file": "/assets/images/unsplash/optimizing-postgresql-performance-database-tuning.jpg"
+  },
+  "linux-kernel-tuning-for-high-performance-servers": {
+    "author": "Jake Walker",
+    "author_url": "https://unsplash.com/@jakewalker",
+    "alt": "Green computer code text scrolling on a dark screen during a software installation",
+    "file": "/assets/images/unsplash/linux-kernel-tuning-for-high-performance-servers.jpg"
+  },
+  "monitoring-stack-setup-prometheus-grafana-docker": {
+    "author": "Luke Chesser",
+    "author_url": "https://unsplash.com/@lukechesser",
+    "alt": "graphs of performance analytics on a laptop screen",
+    "file": "/assets/images/unsplash/monitoring-stack-setup-prometheus-grafana-docker.jpg"
+  },
+  "redis-caching-strategies-for-web-applications": {
+    "author": "Denny M\u00fcller",
+    "author_url": "https://unsplash.com/@redaquamedia",
+    "alt": "white and blue light on dark room",
+    "file": "/assets/images/unsplash/redis-caching-strategies-for-web-applications.jpg"
+  },
+  "nextjs-vs-astro-static-site-generation-performance": {
+    "author": "Florian Olivo",
+    "author_url": "https://unsplash.com/@florianolv",
+    "alt": "lines of HTML codes",
+    "file": "/assets/images/unsplash/nextjs-vs-astro-static-site-generation-performance.jpg"
+  }
+}
