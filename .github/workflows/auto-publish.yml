@@ -1,0 +1,42 @@
+name: Auto-Publish Trending Tech Articles (2x Daily)
+
+on:
+  schedule:
+    # Runs twice every day at 12:00 PM IST (06:30 UTC) and 12:00 AM IST (18:30 UTC)
+    - cron: '30 6,18 * * *'
+  workflow_dispatch:
+    # Allows manual 1-click trigger from GitHub Actions tab anytime
+
+permissions:
+  contents: write
+
+jobs:
+  publish-article:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Generate trending article & fetch Unsplash image
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
+          ADSENSE_PUB_ID: ca-pub-3819376974660075
+        run: python3 scripts/auto_publish.py
+
+      - name: Commit & push new article to GitHub
+        run: |
+          git config user.name "TheAITechVault Bot"
+          git config user.email "support@theaitechvault.com"
+          git add articles/ assets/images/unsplash/ categories/ index.html sitemap.xml
+          if git diff --staged --quiet; then
+            echo "No new changes to commit."
+          else
+            git commit -m "Auto-publish trending tech article ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+            git push
+          fi

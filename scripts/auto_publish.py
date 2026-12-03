@@ -1,0 +1,554 @@
+#!/usr/bin/env python3
+"""
+TheAITechVault Automated Trending Tech Publisher
+Fetches live trending tech topics (Google News Tech RSS, TechCrunch, Hacker News),
+uses Google Gemini API to craft a deep, AdSense-compliant 1100+ word guide,
+downloads a matching Unsplash photograph locally, updates index/category/sitemap,
+and prepares the repository for automatic Cloudflare Pages deployment.
+"""
+
+import datetime
+import glob
+import html as html_lib
+import json
+import os
+import re
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ARTICLES_DIR = os.path.join(REPO_ROOT, "articles")
+CATEGORIES_DIR = os.path.join(REPO_ROOT, "categories")
+UNSPLASH_DIR = os.path.join(REPO_ROOT, "assets", "images", "unsplash")
+INDEX_PATH = os.path.join(REPO_ROOT, "index.html")
+SITEMAP_PATH = os.path.join(REPO_ROOT, "sitemap.xml")
+
+ADSENSE_PUB_ID = os.environ.get("ADSENSE_PUB_ID", "ca-pub-3819376974660075")
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
+UNSPLASH_ACCESS_KEY = os.environ.get("UNSPLASH_ACCESS_KEY", "").strip()
+
+AUTHORS = {
+    "Dr. Sarah Lin": {
+        "initials": "SL",
+        "bio": "Dr. Sarah Lin specializes in open-weights model deployment, quantized inference engines, and enterprise LLM economics.",
+    },
+    "Marcus Vance": {
+        "initials": "MV",
+        "bio": "Marcus Vance has over 11 years of experience architecting distributed cloud systems and evaluating developer tooling.",
+    },
+    "Elena Rostova": {
+        "initials": "ER",
+        "bio": "Elena Rostova is a cybersecurity architect specializing in enterprise zero-trust architectures and prompt-injection defense.",
+    },
+}
+
+USER_AGENT = "TheAITechVault-AutoPublisher/1.0 (+https://theaitechvault.com)"
+
+
+def http_get_text(url: str, timeout: int = 15) -> str:
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return resp.read().decode("utf-8", errors="replace")
+
+
+def fetch_rss_titles(url: str, limit: int = 8) -> list:
+    titles = []
+    try:
+        xml_text = http_get_text(url)
+        root = ET.fromstring(xml_text)
+        for item in root.findall(".//item")[:limit]:
+            title_el = item.find("title")
+            if title_el is not None and title_el.text:
+                titles.append(title_el.text.strip())
+    except Exception as exc:
+        print(f"[WARN] Could not fetch RSS {url}: {exc}")
+    return titles
+
+
+def fetch_hacker_news_titles(limit: int = 10) -> list:
+    titles = []
+    try:
+        ids_raw = http_get_text("https://hacker-news.firebaseio.com/v0/topstories.json")
+        story_ids = json.loads(ids_raw)[:limit]
+        for sid in story_ids:
+            try:
+                item_raw = http_get_text(f"https://hacker-news.firebaseio.com/v0/item/{sid}.json", timeout=8)
+                item = json.loads(item_raw)
+                if item and item.get("title"):
+                    titles.append(item["title"].strip())
+            except Exception:
+                continue
+    except Exception as exc:
+        print(f"[WARN] Could not fetch Hacker News: {exc}")
+    return titles
+
+
+def get_existing_articles_info() -> tuple:
+    slugs = set()
+    titles = []
+    for path in sorted(glob.glob(os.path.join(ARTICLES_DIR, "*.html"))):
+        slug = os.path.splitext(os.path.basename(path))[0]
+        slugs.add(slug)
+        try:
+            with open(path, "r", encoding="utf-8", errors="replace") as f:
+                head_chunk = f.read(1200)
+            m = re.search(r"<title>(.*?)\s*-\s*TheAITechVault</title>", head_chunk, re.IGNORECASE | re.DOTALL)
+            if m:
+                titles.append(html_lib.unescape(m.group(1).strip()))
+        except Exception:
+            pass
+    return slugs, titles
+
+
+def slugify(text: str) -> str:
+    s = text.lower().strip()
+    s = re.sub(r"[^a-z0-9]+", "-", s)
+    s = re.sub(r"-+", "-", s).strip("-")
+    return s[:75].rstrip("-")
+
+
+def generate_article_with_gemini(trending_headlines: list, existing_titles: list, existing_slugs: set) -> dict:
+    today_str = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
+    year_str = datetime.datetime.now(datetime.timezone.utc).strftime("%Y")
+
+    headlines_block = "\n".join(f"- {h}" for h in trending_headlines[:20])
+    recent_existing_block = "\n".join(f"- {t}" for t in existing_titles[-35:])
+
+    prompt = f"""You are the Lead Technical Editor at TheAITechVault (https://theaitechvault.com), a high-authority technology publication covering AI & Automation, Cybersecurity & Privacy, and Cloud & DevOps.
+
+Today's date: {today_str}
+
+Here are today's live trending tech headlines from Google News Tech, TechCrunch, and Hacker News:
+{headlines_block}
+
+Here are existing articles already published on our site (DO NOT duplicate or repeat any of these topics):
+{recent_existing_block}
+
+Your task:
+1. Pick ONE high-value, trending, AdSense-safe technical topic inspired by today's headlines above. Avoid politics, celebrity gossip, crypto hype/scams, or copyrighted/pirated software. Focus on actionable software engineering, AI breakthroughs, enterprise/consumer cybersecurity, or cloud/DevOps architecture.
+2. Write a comprehensive, original, 1,100 to 1,400 word technical guide / deep-dive analysis on that topic for {year_str}.
+3. Output ONLY a valid JSON object matching this exact schema (no markdown code fences around the JSON):
+{{
+  "slug": "lowercase-hyphenated-url-slug-3-to-8-words",
+  "title": "Compelling SEO Headline (60-85 chars)",
+  "meta_desc": "Clear, engaging meta description (135-160 chars)",
+  "category": "EXACTLY ONE OF: AI & Automation | Cybersecurity & Privacy | Cloud & DevOps",
+  "author": "EXACTLY ONE OF: Dr. Sarah Lin | Marcus Vance | Elena Rostova",
+  "read_time": "10 min read",
+  "unsplash_query": "2 to 4 clean photography keywords for Unsplash e.g. artificial intelligence microchip server",
+  "sections": [
+    {{
+      "h2": "Section Heading",
+      "html": "<p>Rich HTML paragraphs, <ul><li> lists, <pre><code> practical code or config snippets where relevant, and at least ONE <div class=\\"table-responsive\\"><table class=\\"comparison-table\\">...</table></div> comparison table across the article.</p>"
+    }}
+  ],
+  "faqs": [
+    {{
+      "q": "Specific reader question?",
+      "a": "Detailed, accurate 2-4 sentence answer."
+    }}
+  ]
+}}
+
+Requirements:
+- Include 5 to 6 rich sections in "sections" so total article length is 1,100+ words.
+- Include 3 to 4 practical Q&As in "faqs".
+- Ensure all HTML tags inside "html" are properly closed (`<p>`, `<ul>`, `<li>`, `<strong>`, `<code>`, `<pre><code>`, `<table>`). Do not include `<h1>` or `<h2>` inside `html`.
+- Escape any HTML code examples inside `<pre><code>` using `&lt;` and `&gt;` so the browser renders code cleanly.
+- Do not mention competitor blog names or invent fake personal anecdotes."""
+
+    endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={GEMINI_API_KEY}"
+    payload = {
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {
+            "temperature": 0.7,
+            "responseMimeType": "application/json",
+        },
+    }
+
+    req = urllib.request.Request(
+        endpoint,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+
+    with urllib.request.urlopen(req, timeout=90) as resp:
+        raw = json.loads(resp.read().decode("utf-8"))
+
+    text_out = raw["candidates"][0]["content"]["parts"][0]["text"].strip()
+    # Strip optional code fences if model included them
+    text_out = re.sub(r"^```(?:json)?\s*", "", text_out)
+    text_out = re.sub(r"\s*```$", "", text_out)
+
+    article = json.loads(text_out)
+
+    # Normalize slug & ensure uniqueness
+    base_slug = slugify(article.get("slug") or article["title"])
+    slug = base_slug
+    counter = 2
+    while slug in existing_slugs:
+        slug = f"{base_slug}-{counter}"
+        counter += 1
+    article["slug"] = slug
+
+    # Normalize category mapping
+    cat = article.get("category", "AI & Automation")
+    if "Cybersecurity" in cat or "Privacy" in cat:
+        article["category"] = "Cybersecurity & Privacy"
+        article["cat_slug"] = "cybersecurity"
+        article["data_category"] = "security"
+    elif "Cloud" in cat or "DevOps" in cat:
+        article["category"] = "Cloud & DevOps"
+        article["cat_slug"] = "cloud-devops"
+        article["data_category"] = "cloud"
+    else:
+        article["category"] = "AI & Automation"
+        article["cat_slug"] = "ai-and-automation"
+        article["data_category"] = "ai"
+
+    if article.get("author") not in AUTHORS:
+        article["author"] = "Dr. Sarah Lin"
+
+    return article
+
+
+def fetch_unsplash_image(query: str, slug: str) -> dict:
+    os.makedirs(UNSPLASH_DIR, exist_ok=True)
+    target_path = os.path.join(UNSPLASH_DIR, f"{slug}.jpg")
+    default_meta = {
+        "file": "/assets/images/ai-tools.svg",
+        "alt": query,
+        "author": "Unsplash",
+        "author_url": "https://unsplash.com",
+    }
+
+    if not UNSPLASH_ACCESS_KEY:
+        print("[WARN] UNSPLASH_ACCESS_KEY not set; using fallback vector graphic.")
+        return default_meta
+
+    search_url = (
+        f"https://api.unsplash.com/search/photos?"
+        f"query={urllib.parse.quote(query)}&per_page=3&orientation=landscape&client_id={UNSPLASH_ACCESS_KEY}"
+    )
+    try:
+        req = urllib.request.Request(search_url, headers={"User-Agent": USER_AGENT})
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        results = data.get("results") or []
+        if not results:
+            # Retry with broader query
+            fallback_url = (
+                f"https://api.unsplash.com/search/photos?"
+                f"query=modern+technology+computer&per_page=3&orientation=landscape&client_id={UNSPLASH_ACCESS_KEY}"
+            )
+            req2 = urllib.request.Request(fallback_url, headers={"User-Agent": USER_AGENT})
+            with urllib.request.urlopen(req2, timeout=15) as resp2:
+                results = (json.loads(resp2.read().decode("utf-8")).get("results")) or []
+
+        if results:
+            photo = results[0]
+            img_url = photo["urls"]["regular"]
+            img_req = urllib.request.Request(img_url, headers={"User-Agent": USER_AGENT})
+            with urllib.request.urlopen(img_req, timeout=20) as img_resp:
+                img_bytes = img_resp.read()
+            if len(img_bytes) > 5000:
+                with open(target_path, "wb") as f_out:
+                    f_out.write(img_bytes)
+                return {
+                    "file": f"/assets/images/unsplash/{slug}.jpg",
+                    "alt": photo.get("alt_description") or query,
+                    "author": photo["user"]["name"],
+                    "author_url": photo["user"]["links"]["html"],
+                }
+    except Exception as exc:
+        print(f"[WARN] Unsplash image fetch failed: {exc}")
+
+    return default_meta
+
+
+def build_article_html(article: dict, img_meta: dict, today_iso: str) -> str:
+    slug = article["slug"]
+    title_esc = html_lib.escape(article["title"])
+    desc_esc = html_lib.escape(article["meta_desc"])
+    author_name = article["author"]
+    author_info = AUTHORS[author_name]
+    cat_esc = html_lib.escape(article["category"])
+
+    sections_html = ""
+    for sec in article["sections"]:
+        h2_esc = html_lib.escape(sec["h2"])
+        sections_html += f"        <h2>{h2_esc}</h2>\n        {sec['html']}\n\n"
+
+    faqs_html = "        <h2>Frequently Asked Questions</h2>\n"
+    for faq in article.get("faqs", []):
+        q_esc = html_lib.escape(faq["q"])
+        a_esc = html_lib.escape(faq["a"])
+        faqs_html += f"        <h3>{q_esc}</h3>\n        <p>{a_esc}</p>\n\n"
+
+    schema_json = json.dumps(
+        {
+            "@context": "https://schema.org",
+            "@type": "TechArticle",
+            "headline": article["title"],
+            "author": {"@type": "Person", "name": author_name},
+            "datePublished": today_iso,
+            "publisher": {
+                "@type": "Organization",
+                "name": "TheAITechVault",
+                "logo": {
+                    "@type": "ImageObject",
+                    "url": "https://theaitechvault.com/assets/images/logo.svg",
+                },
+            },
+            "description": article["meta_desc"],
+        },
+        indent=2,
+    )
+
+    alt_esc = html_lib.escape(img_meta["alt"])
+    photo_author_esc = html_lib.escape(img_meta["author"])
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="google-adsense-account" content="{ADSENSE_PUB_ID}">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADSENSE_PUB_ID}" crossorigin="anonymous"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{title_esc} - TheAITechVault</title>
+  <meta name="description" content="{desc_esc}">
+  <meta name="author" content="{html_lib.escape(author_name)}">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <link rel="canonical" href="https://theaitechvault.com/articles/{slug}">
+  <link rel="icon" type="image/svg+xml" href="/assets/images/logo.svg">
+  <meta property="og:title" content="{title_esc}">
+  <meta property="og:description" content="{desc_esc}">
+  <meta property="og:image" content="https://theaitechvault.com{img_meta['file']}">
+  <meta property="og:type" content="article">
+  <script type="application/ld+json">
+  {schema_json}
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-container">
+      <a href="/index.html" class="logo">
+        <img src="/assets/images/logo.svg" alt="TheAITechVault Logo" width="32" height="32" style="border-radius: 8px;">
+        TheAITech<span>Vault</span>
+      </a>
+      <button class="mobile-menu-btn" aria-label="Toggle Menu">☰</button>
+      <nav>
+        <ul class="nav-links">
+          <li><a href="/index.html">Home</a></li>
+          <li><a href="/categories/ai-and-automation">AI &amp; Automation</a></li>
+          <li><a href="/categories/cybersecurity">Cybersecurity</a></li>
+          <li><a href="/categories/cloud-devops">Cloud &amp; DevOps</a></li>
+          <li><a href="/about">About</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <article class="article-wrapper">
+      <header class="article-header">
+        <span class="category-tag">{cat_esc}</span>
+        <h1 class="article-title">{title_esc}</h1>
+        <div class="article-meta">
+          <span>By <strong>{html_lib.escape(author_name)}</strong></span>
+          <span>•</span>
+          <span>Published on {today_iso}</span>
+          <span>•</span>
+          <span id="reading-time">{html_lib.escape(article.get('read_time', '10 min read'))}</span>
+        </div>
+      </header>
+
+      <div style="margin: 1.5rem 0;">
+        <img src="{img_meta['file']}" alt="{alt_esc}" style="width: 100%; max-height: 480px; object-fit: cover; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+        <p style="font-size: 0.8rem; color: #94a3b8; margin-top: 0.4rem; text-align: right;">Photo via <a href="{img_meta['author_url']}" target="_blank" rel="noopener noreferrer" style="color: #64748b;">{photo_author_esc} on Unsplash</a></p>
+      </div>
+
+      <!-- AdSense Responsive Top Banner -->
+      <div class="ad-slot-box">
+        <span class="ad-label">Advertisement</span>
+        <p style="color:#94a3b8; font-size:0.85rem;">[Google AdSense Responsive Banner Slot: 728x90 / Auto]</p>
+      </div>
+
+      <div class="article-content">
+{sections_html}
+        <!-- Mid-Article Ad Placement -->
+        <div class="ad-slot-box">
+          <span class="ad-label">Advertisement</span>
+          <p style="color:#94a3b8; font-size:0.85rem;">[Google AdSense In-Article Responsive Slot]</p>
+        </div>
+
+{faqs_html}
+      </div>
+
+      <div class="author-bio">
+        <div class="author-avatar">{author_info['initials']}</div>
+        <div>
+          <h4 style="color: #0f172a; margin-bottom: 0.25rem;">{html_lib.escape(author_name)}</h4>
+          <p style="font-size: 0.9rem; color: #64748b; margin: 0;">{html_lib.escape(author_info['bio'])}</p>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div class="footer-col">
+        <h4>TheAITechVault</h4>
+        <p>Empowering professionals, creators, and developers with actionable guides on AI tools, productivity software, and digital security.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="/index.html">Home</a></li>
+          <li><a href="/about">About Us</a></li>
+          <li><a href="/contact">Contact Us</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Legal &amp; Compliance</h4>
+        <ul>
+          <li><a href="/privacy-policy">Privacy Policy</a></li>
+          <li><a href="/terms">Terms of Service</a></li>
+          <li><a href="/disclaimer">Disclaimer</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2025-2026 TheAITechVault. All rights reserved.</p>
+      <p>Built for clarity, speed, and trusted tech knowledge.</p>
+    </div>
+  </footer>
+  <script src="/assets/js/analytics.js"></script>
+  <script src="/assets/js/main.js"></script>
+</body>
+</html>
+"""
+
+
+def build_card_html(article: dict, img_meta: dict, include_data_category: bool = True) -> str:
+    slug = article["slug"]
+    title_esc = html_lib.escape(article["title"])
+    desc_esc = html_lib.escape(article["meta_desc"])
+    alt_esc = html_lib.escape(img_meta["alt"])
+    cat_esc = html_lib.escape(article["category"])
+    author_esc = html_lib.escape(article["author"])
+    read_time_esc = html_lib.escape(article.get("read_time", "10 min read"))
+    attr = f' data-category="{article["data_category"]}"' if include_data_category else ""
+
+    return f"""      <!-- Auto-Published Article: {slug} -->
+      <article class="post-card"{attr}>
+        <div class="card-img-wrap"><img src="{img_meta['file']}" alt="{alt_esc}" style="width: 100%; height: 100%; object-fit: cover;"></div>
+        <div class="card-body">
+          <span class="category-tag">{cat_esc}</span>
+          <h3 class="card-title"><a href="/articles/{slug}">{title_esc}</a></h3>
+          <p class="card-excerpt">{desc_esc}</p>
+          <div class="card-meta"><span>By {author_esc}</span><span>{read_time_esc}</span></div>
+        </div>
+      </article>"""
+
+
+def update_index_and_category(article: dict, img_meta: dict, total_articles: int) -> None:
+    # 1. Update index.html
+    with open(INDEX_PATH, "r", encoding="utf-8") as f:
+        idx_html = f.read()
+
+    idx_html = re.sub(r"Search \d+\+ guides", f"Search {total_articles}+ guides", idx_html)
+    idx_html = re.sub(r"All Topics \(\d+\)", f"All Topics ({total_articles})", idx_html)
+
+    card_home = build_card_html(article, img_meta, include_data_category=True)
+    marker = '<div class="posts-grid" id="posts-container">\n'
+    if marker not in idx_html:
+        raise RuntimeError("Could not find posts-container marker in index.html")
+    idx_html = idx_html.replace(marker, marker + card_home + "\n", 1)
+
+    with open(INDEX_PATH, "w", encoding="utf-8") as f:
+        f.write(idx_html)
+
+    # 2. Update category hub
+    cat_file = os.path.join(CATEGORIES_DIR, f"{article['cat_slug']}.html")
+    if os.path.exists(cat_file):
+        with open(cat_file, "r", encoding="utf-8") as f:
+            chtml = f.read()
+        card_cat = build_card_html(article, img_meta, include_data_category=False)
+        c_marker = '<div class="posts-grid">\n'
+        if c_marker in chtml:
+            chtml = chtml.replace(c_marker, c_marker + card_cat + "\n", 1)
+            with open(cat_file, "w", encoding="utf-8") as f:
+                f.write(chtml)
+
+
+def update_sitemap(slug: str, today_iso: str) -> None:
+    with open(SITEMAP_PATH, "r", encoding="utf-8") as f:
+        sxml = f.read()
+
+    new_url = f"https://theaitechvault.com/articles/{slug}"
+    if new_url in sxml:
+        return
+
+    entry = f"""  <url>
+    <loc>{new_url}</loc>
+    <lastmod>{today_iso}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+</urlset>"""
+
+    sxml = sxml.replace("</urlset>", entry, 1)
+    with open(SITEMAP_PATH, "w", encoding="utf-8") as f:
+        f.write(sxml)
+
+
+def main() -> int:
+    if not GEMINI_API_KEY:
+        print("[ERROR] GEMINI_API_KEY environment variable is not set.")
+        print("Add GEMINI_API_KEY (from https://aistudio.google.com/apikey) to GitHub Repository Secrets.")
+        return 1
+
+    print("[1/5] Fetching live trending tech topics...")
+    trending = []
+    trending.extend(fetch_rss_titles("https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=en-US&gl=US&ceid=US:en", 10))
+    trending.extend(fetch_rss_titles("https://techcrunch.com/feed/", 8))
+    trending.extend(fetch_hacker_news_titles(10))
+
+    if not trending:
+        print("[ERROR] No trending topics retrieved from feeds.")
+        return 1
+
+    existing_slugs, existing_titles = get_existing_articles_info()
+    print(f"[2/5] Found {len(trending)} trending headlines and {len(existing_slugs)} existing articles.")
+
+    print("[3/5] Generating deep, AdSense-safe article via Gemini 2.5 Flash...")
+    article = generate_article_with_gemini(trending, existing_titles, existing_slugs)
+    slug = article["slug"]
+    print(f"      -> Topic selected: {article['title']} ({article['category']})")
+
+    print(f"[4/5] Fetching Unsplash photo for query: '{article['unsplash_query']}'...")
+    img_meta = fetch_unsplash_image(article["unsplash_query"], slug)
+    print(f"      -> Image saved: {img_meta['file']}")
+
+    today_iso = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
+    article_html = build_article_html(article, img_meta, today_iso)
+    article_path = os.path.join(ARTICLES_DIR, f"{slug}.html")
+    with open(article_path, "w", encoding="utf-8") as f:
+        f.write(article_html)
+
+    total_articles = len(glob.glob(os.path.join(ARTICLES_DIR, "*.html")))
+    print(f"[5/5] Updating index.html (total: {total_articles}), category hub, and sitemap.xml...")
+    update_index_and_category(article, img_meta, total_articles)
+    update_sitemap(slug, today_iso)
+
+    print(f"[SUCCESS] Published /articles/{slug}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
