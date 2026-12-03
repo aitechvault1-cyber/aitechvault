@@ -26,9 +26,16 @@ UNSPLASH_DIR = os.path.join(REPO_ROOT, "assets", "images", "unsplash")
 INDEX_PATH = os.path.join(REPO_ROOT, "index.html")
 SITEMAP_PATH = os.path.join(REPO_ROOT, "sitemap.xml")
 
-ADSENSE_PUB_ID = os.environ.get("ADSENSE_PUB_ID", "ca-pub-3819376974660075")
-GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
-UNSPLASH_ACCESS_KEY = os.environ.get("UNSPLASH_ACCESS_KEY", "").strip()
+ADSENSE_PUB_ID = os.environ.get("ADSENSE_PUB_ID", "ca-pub-3819376974660075").strip()
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip().strip('"').strip("'")
+UNSPLASH_ACCESS_KEY = os.environ.get("UNSPLASH_ACCESS_KEY", "").strip().strip('"').strip("'")
+
+GEMINI_MODELS = [
+    "gemini-2.5-flash",
+    "gemini-2.0-flash",
+    "gemini-2.5-flash-lite",
+    "gemini-1.5-flash-latest",
+]
 
 AUTHORS = {
     "Dr. Sarah Lin": {
@@ -48,7 +55,7 @@ AUTHORS = {
 USER_AGENT = "TheAITechVault-AutoPublisher/1.0 (+https://theaitechvault.com)"
 
 
-def http_get_text(url: str, timeout: int = 15) -> str:
+def http_get_text(url: str, timeout: int = 12) -> str:
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return resp.read().decode("utf-8", errors="replace")
@@ -64,25 +71,25 @@ def fetch_rss_titles(url: str, limit: int = 8) -> list:
             if title_el is not None and title_el.text:
                 titles.append(title_el.text.strip())
     except Exception as exc:
-        print(f"[WARN] Could not fetch RSS {url}: {exc}")
+        print(f"[WARN] Could not fetch RSS {url}: {exc}", flush=True)
     return titles
 
 
-def fetch_hacker_news_titles(limit: int = 10) -> list:
+def fetch_hacker_news_titles(limit: int = 8) -> list:
     titles = []
     try:
-        ids_raw = http_get_text("https://hacker-news.firebaseio.com/v0/topstories.json")
+        ids_raw = http_get_text("https://hacker-news.firebaseio.com/v0/topstories.json", timeout=10)
         story_ids = json.loads(ids_raw)[:limit]
         for sid in story_ids:
             try:
-                item_raw = http_get_text(f"https://hacker-news.firebaseio.com/v0/item/{sid}.json", timeout=8)
+                item_raw = http_get_text(f"https://hacker-news.firebaseio.com/v0/item/{sid}.json", timeout=6)
                 item = json.loads(item_raw)
                 if item and item.get("title"):
                     titles.append(item["title"].strip())
             except Exception:
                 continue
     except Exception as exc:
-        print(f"[WARN] Could not fetch Hacker News: {exc}")
+        print(f"[WARN] Could not fetch Hacker News: {exc}", flush=True)
     return titles
 
 
@@ -94,7 +101,7 @@ def get_existing_articles_info() -> tuple:
         slugs.add(slug)
         try:
             with open(path, "r", encoding="utf-8", errors="replace") as f:
-                head_chunk = f.read(1200)
+                head_chunk = f.read(1400)
             m = re.search(r"<title>(.*?)\s*-\s*TheAITechVault</title>", head_chunk, re.IGNORECASE | re.DOTALL)
             if m:
                 titles.append(html_lib.unescape(m.group(1).strip()))
@@ -108,6 +115,19 @@ def slugify(text: str) -> str:
     s = re.sub(r"[^a-z0-9]+", "-", s)
     s = re.sub(r"-+", "-", s).strip("-")
     return s[:75].rstrip("-")
+
+
+def parse_json_safely(raw_text: str) -> dict:
+    cleaned = raw_text.strip()
+    cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned)
+    cleaned = re.sub(r"\s*```$", "", cleaned)
+    try:
+        return json.loads(cleaned, strict=False)
+    except json.JSONDecodeError:
+        m = re.search(r"\{.*\}", cleaned, re.DOTALL)
+        if m:
+            return json.loads(m.group(0), strict=False)
+        raise
 
 
 def generate_article_with_gemini(trending_headlines: list, existing_titles: list, existing_slugs: set) -> dict:
@@ -130,64 +150,96 @@ Here are existing articles already published on our site (DO NOT duplicate or re
 Your task:
 1. Pick ONE high-value, trending, AdSense-safe technical topic inspired by today's headlines above. Avoid politics, celebrity gossip, crypto hype/scams, or copyrighted/pirated software. Focus on actionable software engineering, AI breakthroughs, enterprise/consumer cybersecurity, or cloud/DevOps architecture.
 2. Write a comprehensive, original, 1,100 to 1,400 word technical guide / deep-dive analysis on that topic for {year_str}.
-3. Output ONLY a valid JSON object matching this exact schema (no markdown code fences around the JSON):
-{{
-  "slug": "lowercase-hyphenated-url-slug-3-to-8-words",
-  "title": "Compelling SEO Headline (60-85 chars)",
-  "meta_desc": "Clear, engaging meta description (135-160 chars)",
-  "category": "EXACTLY ONE OF: AI & Automation | Cybersecurity & Privacy | Cloud & DevOps",
-  "author": "EXACTLY ONE OF: Dr. Sarah Lin | Marcus Vance | Elena Rostova",
-  "read_time": "10 min read",
-  "unsplash_query": "2 to 4 clean photography keywords for Unsplash e.g. artificial intelligence microchip server",
-  "sections": [
-    {{
-      "h2": "Section Heading",
-      "html": "<p>Rich HTML paragraphs, <ul><li> lists, <pre><code> practical code or config snippets where relevant, and at least ONE <div class=\\"table-responsive\\"><table class=\\"comparison-table\\">...</table></div> comparison table across the article.</p>"
-    }}
-  ],
-  "faqs": [
-    {{
-      "q": "Specific reader question?",
-      "a": "Detailed, accurate 2-4 sentence answer."
-    }}
-  ]
-}}
+3. Return ONLY valid JSON matching the requested schema.
 
 Requirements:
 - Include 5 to 6 rich sections in "sections" so total article length is 1,100+ words.
 - Include 3 to 4 practical Q&As in "faqs".
-- Ensure all HTML tags inside "html" are properly closed (`<p>`, `<ul>`, `<li>`, `<strong>`, `<code>`, `<pre><code>`, `<table>`). Do not include `<h1>` or `<h2>` inside `html`.
-- Escape any HTML code examples inside `<pre><code>` using `&lt;` and `&gt;` so the browser renders code cleanly.
-- Do not mention competitor blog names or invent fake personal anecdotes."""
+- Inside each section's "html" string, use valid HTML tags (`<p>`, `<ul>`, `<li>`, `<strong>`, `<code>`, `<pre><code>`, and at least ONE `<div class="table-responsive"><table class="comparison-table">...</table></div>` across the article). Do NOT include `<h1>` or `<h2>` inside "html".
+- Escape any HTML tags inside `<pre><code>` using `&lt;` and `&gt;`."""
 
-    endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={GEMINI_API_KEY}"
+    response_schema = {
+        "type": "OBJECT",
+        "properties": {
+            "slug": {"type": "STRING"},
+            "title": {"type": "STRING"},
+            "meta_desc": {"type": "STRING"},
+            "category": {"type": "STRING", "enum": ["AI & Automation", "Cybersecurity & Privacy", "Cloud & DevOps"]},
+            "author": {"type": "STRING", "enum": ["Dr. Sarah Lin", "Marcus Vance", "Elena Rostova"]},
+            "read_time": {"type": "STRING"},
+            "unsplash_query": {"type": "STRING"},
+            "sections": {
+                "type": "ARRAY",
+                "items": {
+                    "type": "OBJECT",
+                    "properties": {
+                        "h2": {"type": "STRING"},
+                        "html": {"type": "STRING"},
+                    },
+                    "required": ["h2", "html"],
+                },
+            },
+            "faqs": {
+                "type": "ARRAY",
+                "items": {
+                    "type": "OBJECT",
+                    "properties": {
+                        "q": {"type": "STRING"},
+                        "a": {"type": "STRING"},
+                    },
+                    "required": ["q", "a"],
+                },
+            },
+        },
+        "required": ["slug", "title", "meta_desc", "category", "author", "read_time", "unsplash_query", "sections", "faqs"],
+    }
+
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {
             "temperature": 0.7,
             "responseMimeType": "application/json",
+            "responseSchema": response_schema,
         },
     }
 
-    req = urllib.request.Request(
-        endpoint,
-        data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
+    last_error = None
+    article = None
 
-    with urllib.request.urlopen(req, timeout=90) as resp:
-        raw = json.loads(resp.read().decode("utf-8"))
+    for model_name in GEMINI_MODELS:
+        print(f"      Trying Gemini model: {model_name}...", flush=True)
+        endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={GEMINI_API_KEY}"
+        req = urllib.request.Request(
+            endpoint,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=90) as resp:
+                raw = json.loads(resp.read().decode("utf-8"))
+            text_out = raw["candidates"][0]["content"]["parts"][0]["text"]
+            article = parse_json_safely(text_out)
+            print(f"      Successfully generated article using {model_name}.", flush=True)
+            break
+        except urllib.error.HTTPError as http_err:
+            err_body = http_err.read().decode("utf-8", errors="replace")
+            print(f"[WARN] Model {model_name} HTTP {http_err.code}: {err_body[:400]}", flush=True)
+            last_error = f"HTTP {http_err.code}: {err_body[:300]}"
+            # If API key is invalid (400/403 API_KEY_INVALID), no need to retry other models
+            if http_err.code in (400, 403) and "API_KEY" in err_body:
+                raise RuntimeError(f"Invalid GEMINI_API_KEY: {err_body[:300]}")
+        except Exception as exc:
+            print(f"[WARN] Model {model_name} failed: {exc}", flush=True)
+            last_error = str(exc)
 
-    text_out = raw["candidates"][0]["content"]["parts"][0]["text"].strip()
-    # Strip optional code fences if model included them
-    text_out = re.sub(r"^```(?:json)?\s*", "", text_out)
-    text_out = re.sub(r"\s*```$", "", text_out)
-
-    article = json.loads(text_out)
+    if article is None:
+        raise RuntimeError(f"All Gemini models failed. Last error: {last_error}")
 
     # Normalize slug & ensure uniqueness
     base_slug = slugify(article.get("slug") or article["title"])
+    if not base_slug:
+        base_slug = f"tech-guide-{today_str}"
     slug = base_slug
     counter = 2
     while slug in existing_slugs:
@@ -195,7 +247,6 @@ Requirements:
         counter += 1
     article["slug"] = slug
 
-    # Normalize category mapping
     cat = article.get("category", "AI & Automation")
     if "Cybersecurity" in cat or "Privacy" in cat:
         article["category"] = "Cybersecurity & Privacy"
@@ -227,7 +278,7 @@ def fetch_unsplash_image(query: str, slug: str) -> dict:
     }
 
     if not UNSPLASH_ACCESS_KEY:
-        print("[WARN] UNSPLASH_ACCESS_KEY not set; using fallback vector graphic.")
+        print("[WARN] UNSPLASH_ACCESS_KEY not set; using fallback vector graphic.", flush=True)
         return default_meta
 
     search_url = (
@@ -240,7 +291,6 @@ def fetch_unsplash_image(query: str, slug: str) -> dict:
             data = json.loads(resp.read().decode("utf-8"))
         results = data.get("results") or []
         if not results:
-            # Retry with broader query
             fallback_url = (
                 f"https://api.unsplash.com/search/photos?"
                 f"query=modern+technology+computer&per_page=3&orientation=landscape&client_id={UNSPLASH_ACCESS_KEY}"
@@ -265,7 +315,7 @@ def fetch_unsplash_image(query: str, slug: str) -> dict:
                     "author_url": photo["user"]["links"]["html"],
                 }
     except Exception as exc:
-        print(f"[WARN] Unsplash image fetch failed: {exc}")
+        print(f"[WARN] Unsplash image fetch failed: {exc}", flush=True)
 
     return default_meta
 
@@ -457,7 +507,6 @@ def build_card_html(article: dict, img_meta: dict, include_data_category: bool =
 
 
 def update_index_and_category(article: dict, img_meta: dict, total_articles: int) -> None:
-    # 1. Update index.html
     with open(INDEX_PATH, "r", encoding="utf-8") as f:
         idx_html = f.read()
 
@@ -473,7 +522,6 @@ def update_index_and_category(article: dict, img_meta: dict, total_articles: int
     with open(INDEX_PATH, "w", encoding="utf-8") as f:
         f.write(idx_html)
 
-    # 2. Update category hub
     cat_file = os.path.join(CATEGORIES_DIR, f"{article['cat_slug']}.html")
     if os.path.exists(cat_file):
         with open(cat_file, "r", encoding="utf-8") as f:
@@ -509,31 +557,30 @@ def update_sitemap(slug: str, today_iso: str) -> None:
 
 def main() -> int:
     if not GEMINI_API_KEY:
-        print("[ERROR] GEMINI_API_KEY environment variable is not set.")
-        print("Add GEMINI_API_KEY (from https://aistudio.google.com/apikey) to GitHub Repository Secrets.")
+        print("[ERROR] GEMINI_API_KEY environment variable is empty or not set.", flush=True)
         return 1
 
-    print("[1/5] Fetching live trending tech topics...")
+    print(f"[1/5] Fetching live trending tech topics (GEMINI_API_KEY length={len(GEMINI_API_KEY)}, UNSPLASH_ACCESS_KEY set={bool(UNSPLASH_ACCESS_KEY)})...", flush=True)
     trending = []
     trending.extend(fetch_rss_titles("https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=en-US&gl=US&ceid=US:en", 10))
     trending.extend(fetch_rss_titles("https://techcrunch.com/feed/", 8))
-    trending.extend(fetch_hacker_news_titles(10))
+    trending.extend(fetch_hacker_news_titles(8))
 
     if not trending:
-        print("[ERROR] No trending topics retrieved from feeds.")
+        print("[ERROR] No trending topics retrieved from feeds.", flush=True)
         return 1
 
     existing_slugs, existing_titles = get_existing_articles_info()
-    print(f"[2/5] Found {len(trending)} trending headlines and {len(existing_slugs)} existing articles.")
+    print(f"[2/5] Found {len(trending)} trending headlines and {len(existing_slugs)} existing articles.", flush=True)
 
-    print("[3/5] Generating deep, AdSense-safe article via Gemini 2.5 Flash...")
+    print("[3/5] Generating deep, AdSense-safe article via Gemini API...", flush=True)
     article = generate_article_with_gemini(trending, existing_titles, existing_slugs)
     slug = article["slug"]
-    print(f"      -> Topic selected: {article['title']} ({article['category']})")
+    print(f"      -> Topic selected: {article['title']} ({article['category']})", flush=True)
 
-    print(f"[4/5] Fetching Unsplash photo for query: '{article['unsplash_query']}'...")
+    print(f"[4/5] Fetching Unsplash photo for query: '{article['unsplash_query']}'...", flush=True)
     img_meta = fetch_unsplash_image(article["unsplash_query"], slug)
-    print(f"      -> Image saved: {img_meta['file']}")
+    print(f"      -> Image saved: {img_meta['file']}", flush=True)
 
     today_iso = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
     article_html = build_article_html(article, img_meta, today_iso)
@@ -542,13 +589,19 @@ def main() -> int:
         f.write(article_html)
 
     total_articles = len(glob.glob(os.path.join(ARTICLES_DIR, "*.html")))
-    print(f"[5/5] Updating index.html (total: {total_articles}), category hub, and sitemap.xml...")
+    print(f"[5/5] Updating index.html (total: {total_articles}), category hub, and sitemap.xml...", flush=True)
     update_index_and_category(article, img_meta, total_articles)
     update_sitemap(slug, today_iso)
 
-    print(f"[SUCCESS] Published /articles/{slug}")
+    print(f"[SUCCESS] Published /articles/{slug}", flush=True)
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except Exception as exc:
+        import traceback
+        print(f"[FATAL ERROR] {exc}", flush=True)
+        traceback.print_exc()
+        sys.exit(1)
