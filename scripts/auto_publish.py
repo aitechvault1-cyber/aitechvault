@@ -30,12 +30,63 @@ ADSENSE_PUB_ID = os.environ.get("ADSENSE_PUB_ID", "ca-pub-3819376974660075").str
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip().strip('"').strip("'")
 UNSPLASH_ACCESS_KEY = os.environ.get("UNSPLASH_ACCESS_KEY", "").strip().strip('"').strip("'")
 
-GEMINI_MODELS = [
+DEFAULT_GEMINI_MODELS = [
     "gemini-2.5-flash",
-    "gemini-2.0-flash",
     "gemini-2.5-flash-lite",
-    "gemini-1.5-flash-latest",
+    "gemini-2.0-flash",
+    "gemini-flash-latest",
 ]
+
+
+def discover_gemini_models() -> list:
+    """Queries ModelService.ListModels dynamically so we always use valid models for this key."""
+    url = f"https://generativelanguage.googleapis.com/v1beta/models?key={GEMINI_API_KEY}"
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        available = []
+        for m in data.get("models", []):
+            name = m.get("name", "").replace("models/", "")
+            methods = m.get("supportedGenerationMethods", [])
+            if "generateContent" in methods and "gemini" in name:
+                # Skip specialized non-text models (tts, image, audio, robotics, embedding)
+                if any(bad in name for bad in ["tts", "image", "audio", "robotics", "embedding", "aqa", "thinking-exp"]):
+                    continue
+                available.append(name)
+
+        # Rank flash models first, newest versions higher
+        def rank_key(n: str):
+            score = 0
+            if "hydrogen" in n or "flash" in n:
+                score += 100
+            if "lite" in n:
+                score -= 10
+            if "preview" in n or "exp" in n:
+                score -= 5
+            if "gemini-4" in n:
+                score += 50
+            elif "3.5" in n:
+                score += 40
+            elif "gemini-3" in n:
+                score += 30
+            elif "2.5" in n:
+                score += 25
+            elif "2.0" in n:
+                score += 20
+            return -score
+
+        ranked = sorted(available, key=rank_key)
+        print(f"      Discovered {len(ranked)} Gemini models: {ranked[:6]}", flush=True)
+        return ranked if ranked else DEFAULT_GEMINI_MODELS
+    except urllib.error.HTTPError as http_err:
+        err_body = http_err.read().decode("utf-8", errors="replace")
+        print(f"[WARN] ListModels HTTP {http_err.code}: {err_body[:350]}", flush=True)
+        if http_err.code in (400, 403) and "API_KEY" in err_body:
+            raise RuntimeError(f"Invalid GEMINI_API_KEY: {err_body[:350]}")
+    except Exception as exc:
+        print(f"[WARN] ListModels failed: {exc}", flush=True)
+    return DEFAULT_GEMINI_MODELS
 
 AUTHORS = {
     "Dr. Sarah Lin": {
@@ -205,8 +256,9 @@ Requirements:
 
     last_error = None
     article = None
+    models_to_try = discover_gemini_models()
 
-    for model_name in GEMINI_MODELS:
+    for model_name in models_to_try[:8]:
         print(f"      Trying Gemini model: {model_name}...", flush=True)
         endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={GEMINI_API_KEY}"
         req = urllib.request.Request(
@@ -229,6 +281,26 @@ Requirements:
             # If API key is invalid (400/403 API_KEY_INVALID), no need to retry other models
             if http_err.code in (400, 403) and "API_KEY" in err_body:
                 raise RuntimeError(f"Invalid GEMINI_API_KEY: {err_body[:300]}")
+            # If responseSchema caused a 400 on this model, retry once with plain JSON mimeType
+            if http_err.code == 400 and "responseSchema" in err_body:
+                fallback_payload = {
+                    "contents": [{"parts": [{"text": prompt}]}],
+                    "generationConfig": {"temperature": 0.7, "responseMimeType": "application/json"},
+                }
+                req2 = urllib.request.Request(
+                    endpoint,
+                    data=json.dumps(fallback_payload).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                try:
+                    with urllib.request.urlopen(req2, timeout=90) as resp2:
+                        raw2 = json.loads(resp2.read().decode("utf-8"))
+                    article = parse_json_safely(raw2["candidates"][0]["content"]["parts"][0]["text"])
+                    print(f"      Successfully generated article using {model_name} (without responseSchema).", flush=True)
+                    break
+                except Exception as exc2:
+                    print(f"[WARN] Retry without schema failed on {model_name}: {exc2}", flush=True)
         except Exception as exc:
             print(f"[WARN] Model {model_name} failed: {exc}", flush=True)
             last_error = str(exc)
