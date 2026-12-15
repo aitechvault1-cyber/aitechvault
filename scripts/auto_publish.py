@@ -26,7 +26,7 @@ UNSPLASH_DIR = os.path.join(REPO_ROOT, "assets", "images", "unsplash")
 INDEX_PATH = os.path.join(REPO_ROOT, "index.html")
 SITEMAP_PATH = os.path.join(REPO_ROOT, "sitemap.xml")
 
-ADSENSE_PUB_ID = os.environ.get("ADSENSE_PUB_ID", "ca-pub-3819376974660075").strip()
+ADSENSE_PUB_ID = os.environ.get("ADSENSE_PUB_ID", "ca-pub-7723240307990992").strip()
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip().strip('"').strip("'")
 UNSPLASH_ACCESS_KEY = os.environ.get("UNSPLASH_ACCESS_KEY", "").strip().strip('"').strip("'")
 
