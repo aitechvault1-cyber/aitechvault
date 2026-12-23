@@ -93,7 +93,7 @@ document.addEventListener('DOMContentLoaded', () => {
     banner.innerHTML = `
       <div class="cookie-content">
         <h4>We Value Your Privacy</h4>
-        <p>AITechVault uses cookies and telemetry to improve user experience, provide social features, and deliver relevant advertisements in compliance with Google AdSense and GDPR standards. Read our <a href="/privacy-policy.html">Privacy Policy</a>.</p>
+        <p>TheAITechVault uses cookies and analytics to improve reader experience and deliver relevant content and advertising in compliance with Google AdSense and GDPR standards. Read our <a href="/privacy-policy">Privacy Policy</a>.</p>
       </div>
       <div class="cookie-actions">
         <button class="btn-cookie-accept" id="accept-cookies">Accept All</button>

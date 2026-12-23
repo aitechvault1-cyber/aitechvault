@@ -76,21 +76,15 @@
         <p style="font-size: 0.8rem; color: #94a3b8; margin-top: 0.4rem; text-align: right;">Photo via <a href="https://unsplash.com/@markusspiske" target="_blank" rel="noopener noreferrer" style="color: #64748b;">Markus Spiske on Unsplash</a></p>
       </div>
 
-      <!-- AdSense Responsive Top Banner -->
-      <div class="ad-slot-box">
-        <span class="ad-label">Advertisement</span>
-        <p style="color:#94a3b8; font-size:0.85rem;">[Google AdSense Responsive Banner Slot: 728x90 / Auto]</p>
-      </div>
-
       <div class="article-content">
         <h2>Understanding the OpenAI Skydive Architecture</h2>
-        <p>The introduction of OpenAI's Skydive framework has revolutionized how developers build real-time, voice-controlled computer use agents. By coupling high-speed audio-to-text streams with asynchronous vision and execution loops, Skydive enables agents to navigate desktop interfaces, execute shell commands, and interact with web browsers dynamically. However, this level of deep system integration creates a massive attack surface.</p><p>Unlike traditional LLM wrappers that process isolated text payloads, Skydive operates with continuous state, multi-modal ingestion, and direct system execution primitives. If an enterprise deploys Skydive without rigid sandboxing, it opens the door to arbitrary command execution, prompt injection via web elements, and silent privilege escalation.</p>
+        <p>The introduction of OpenAI's Skydive framework has revolutionized how developers build real-time, voice-controlled computer use agents. By coupling high-speed audio-to-text streams with asynchronous vision and execution loops, Skydive enables agents to navigate desktop interfaces, execute shell commands, and interact with web browsers dynamically. However, this level of deep system integration creates a massive attack surface.</p><p>Unlike traditional LLM wrappers that process isolated text request packets, Skydive operates with continuous state, multi-modal ingestion, and direct system execution primitives. If an enterprise deploys Skydive without rigid sandboxing, it opens the door to arbitrary command execution, prompt injection via web elements, and silent privilege escalation.</p>
 
-        <h2>Anatomy of a Skydive-Vector Exploit</h2>
-        <p>Attackers targeting high-speed autonomous agents typically leverage indirect prompt injection and state manipulation. Because Skydive models ingest visual screenshots and audio inputs in real-time, malicious actors can embed hidden instructions inside standard web pages, PDF documents, or even audio transcripts.</p><ul><li><strong>Visual Prompt Injection:</strong> Hidden text rendered in zero-contrast or off-screen DOM nodes that instructs the agent to drop databases or exfiltrate session cookies.</li><li><strong>Audio-Stream Hijacking:</strong> Injecting synthesized speech or background audio frequencies that bypass standard semantic filters and trigger administrative control routines.</li><li><strong>State Persistence Attacks:</strong> Forcing the agent into recursive error loops that exhaust API rate limits or saturate internal infrastructure resources.</li></ul>
+        <h2>Anatomy of a Skydive-Vector security weakness</h2>
+        <p>Attackers targeting high-speed autonomous agents typically leverage indirect prompt injection and state manipulation. Because Skydive models ingest visual screenshots and audio inputs in real-time, malicious actors can embed hidden instructions inside standard web pages, PDF documents, or even audio transcripts.</p><ul><li><strong>Visual Prompt Injection:</strong> Hidden text rendered in zero-contrast or off-screen DOM nodes that instructs the agent to drop databases or exfiltrate session cookies.</li><li><strong>Audio-Stream unauthorized interception:</strong> Injecting synthesized speech or background audio frequencies that circumvent standard semantic filters and trigger administrative control routines.</li><li><strong>State Persistence Attacks:</strong> Forcing the agent into recursive error loops that exhaust API rate limits or saturate internal infrastructure resources.</li></ul>
 
         <h2>Enterprise Risk Matrix: Skydive vs. Traditional Agent Frameworks</h2>
-        <div class="table-responsive"><table class="comparison-table"><thead><tr><th>Vector</th><th>Traditional LLM APIs</th><th>OpenAI Skydive Deployments</th></tr></thead><tbody><tr><td>Execution Speed</td><td>Synchronous, Request-Response</td><td>Asynchronous, Continuous Real-Time</td></tr><tr><td>System Access</td><td>Restricted to Sandbox APIs</td><td>Direct OS UI and Browser Automation</td></tr><tr><td>Attack Surface</td><td>Text Payload Inspection</td><td>Multi-Modal (Audio, Vision, Text)</td></tr><tr><td>Mitigation Complexity</td><td>Moderate (Input Filtering)</td><td>High (Runtime Sandboxing & Guardrails)</td></tr></tbody></table></div>
+        <div class="table-responsive"><table class="comparison-table"><thead><tr><th>Vector</th><th>Traditional LLM APIs</th><th>OpenAI Skydive Deployments</th></tr></thead><tbody><tr><td>Execution Speed</td><td>Synchronous, Request-Response</td><td>Asynchronous, Continuous Real-Time</td></tr><tr><td>System Access</td><td>Restricted to Sandbox APIs</td><td>Direct OS UI and Browser Automation</td></tr><tr><td>Attack Surface</td><td>Text request data Inspection</td><td>Multi-Modal (Audio, Vision, Text)</td></tr><tr><td>Mitigation Complexity</td><td>Moderate (Input Filtering)</td><td>High (Runtime Sandboxing & Guardrails)</td></tr></tbody></table></div>
 
         <h2>Hardening Infrastructure Against Autonomous Vulnerabilities</h2>
         <p>Securing an active Skydive deployment requires shifting from static parameter filtering to dynamic behavioral interception. Organizations must enforce strict separation of duties between the agent execution environment and production assets.</p><p>Below is an example configuration for isolating a Skydive execution worker inside an unprivileged Docker container with dropped capabilities and restricted network namespaces:</p><pre><code>&lt;version&gt;"3.8"&lt;/version&gt;
@@ -110,12 +104,20 @@ services:
         <h2>Implementing Defense-in-Depth Guardrails</h2>
         <p>To protect sensitive infrastructure, security teams must deploy real-time behavioral monitoring and deterministic API proxies. An effective defense-in-depth model incorporates three core pillars:</p><ul><li><strong>Deterministic Policy Engines:</strong> Intercepting all shell commands and browser actions generated by Skydive before they hit the underlying operating system.</li><li><strong>Dual-Model Validation:</strong> Using a secondary, highly deterministic, non-generative model to verify the intent of every action sequence produced by the primary agent.</li><li><strong>Immutable Audit Logging:</strong> Recording all audio inputs, visual frames, and generated tool calls to a write-once-read-many (WORM) storage bucket for post-incident forensics.</li></ul>
 
+        
+        <h2>Least-Privilege Sandboxing &amp; Human-in-the-Loop Controls</h2>
+        <p>Deploying voice-enabled or computer-use autonomous assistants in workplace environments requires treating the AI agent exactly like an untrusted junior contractor operating on a strictly scoped workstation. Never run autonomous desktop control tools inside a primary administrator session containing active corporate single-sign-on cookies, SSH private keys, or financial dashboards.</p>
+        <p>Isolate computer-use workflows inside ephemeral virtual machines or locked-down containers configured with read-only filesystem mounts outside a dedicated working directory. Enforce explicit human confirmation checkpoints before any external state mutation—such as dispatching outbound emails, modifying production cloud settings, or executing financial transactions.</p>
+        <ul>
+          <li><strong>Domain Allowlisting:</strong> Restrict outbound network access from the agent's browser runtime solely to pre-approved enterprise domains so malicious third-party webpages cannot instruct the agent to exfiltrate local session context.</li>
+          <li><strong>Immutable Action Audit Logs:</strong> Record every screenshot, synthesized click coordinate, and terminal invocation to a centralized append-only log server so compliance teams can review autonomous actions step-by-step.</li>
+          <li><strong>Session Token Scopes:</strong> Issue short-lived, read-only OAuth tokens with 15-minute expiration windows rather than broad persistent API keys.</li>
+        </ul>
 
-        <!-- Mid-Article Ad Placement -->
-        <div class="ad-slot-box">
-          <span class="ad-label">Advertisement</span>
-          <p style="color:#94a3b8; font-size:0.85rem;">[Google AdSense In-Article Responsive Slot]</p>
-        </div>
+        
+        <h2>Enterprise Governance: Continuous Telemetry &amp; Policy Enforcement</h2>
+        <p>Technical sandboxing must be reinforced by continuous organizational visibility. Security teams governing autonomous computer-use agents should deploy centralized API gateway proxies that inspect outbound tool actions before execution, applying deterministic allow/deny rules against sensitive administrative paths, financial portals, and bulk data-export endpoints.</p>
+        <p>Schedule automated weekly audits reviewing agent failure transcripts, unexpected UI navigation detours, and rejected permission requests. Combining deterministic OS-level container isolation with real-time gateway policy auditing lets engineering organizations capture genuine workflow automation gains while satisfying SOC 2 and ISO 27001 enterprise compliance mandates.</p>
 
         <h2>Frequently Asked Questions</h2>
         <h3>What makes OpenAI Skydive more vulnerable than standard LLM chatbots?</h3>

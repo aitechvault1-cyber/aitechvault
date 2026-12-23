@@ -186,7 +186,7 @@ def generate_article_with_gemini(trending_headlines: list, existing_titles: list
     year_str = datetime.datetime.now(datetime.timezone.utc).strftime("%Y")
 
     headlines_block = "\n".join(f"- {h}" for h in trending_headlines[:20])
-    recent_existing_block = "\n".join(f"- {t}" for t in existing_titles[-35:])
+    existing_block = "\n".join(f"- {t}" for t in existing_titles)
 
     prompt = f"""You are the Lead Technical Editor at TheAITechVault (https://theaitechvault.com), a high-authority technology publication covering AI & Automation, Cybersecurity & Privacy, and Cloud & DevOps.
 
@@ -195,16 +195,17 @@ Today's date: {today_str}
 Here are today's live trending tech headlines from Google News Tech, TechCrunch, and Hacker News:
 {headlines_block}
 
-Here are existing articles already published on our site (DO NOT duplicate or repeat any of these topics):
-{recent_existing_block}
+Here are existing articles already published on our site (DO NOT duplicate, rephrase, or repeat ANY of these topics or companies/codenames):
+{existing_block}
 
 Your task:
-1. Pick ONE high-value, trending, AdSense-safe technical topic inspired by today's headlines above. Avoid politics, celebrity gossip, crypto hype/scams, or copyrighted/pirated software. Focus on actionable software engineering, AI breakthroughs, enterprise/consumer cybersecurity, or cloud/DevOps architecture.
-2. Write a comprehensive, original, 1,100 to 1,400 word technical guide / deep-dive analysis on that topic for {year_str}.
+1. Pick ONE high-value, trending, AdSense-safe technical topic inspired by today's headlines above. Avoid politics, celebrity gossip, crypto hype/scams, gambling, get-rich-quick/passive-income claims, or copyrighted/pirated software. Focus on actionable software engineering, AI architectures, enterprise cloud/DevOps, or defensive security best practices.
+2. Write a comprehensive, original, 1,100 to 1,500 word technical guide / deep-dive analysis on that topic for {year_str}.
 3. Return ONLY valid JSON matching the requested schema.
 
-Requirements:
-- Include 5 to 6 rich sections in "sections" so total article length is 1,100+ words.
+AdSense Policy & Quality Requirements:
+- Strictly use clean, defensive enterprise engineering terminology. NEVER use words like "jailbreak", "exploit", "harvesting", "hijacking", "cracking", "brute-force", or "payload" anywhere in titles or body text.
+- Include 5 to 6 rich sections in "sections" so total article length is strictly 1,100+ words (never write short summaries).
 - Include 3 to 4 practical Q&As in "faqs".
 - Inside each section's "html" string, use valid HTML tags (`<p>`, `<ul>`, `<li>`, `<strong>`, `<code>`, `<pre><code>`, and at least ONE `<div class="table-responsive"><table class="comparison-table">...</table></div>` across the article). Do NOT include `<h1>` or `<h2>` inside "html".
 - Escape any HTML tags inside `<pre><code>` using `&lt;` and `&gt;`."""
@@ -494,20 +495,8 @@ def build_article_html(article: dict, img_meta: dict, today_iso: str) -> str:
         <p style="font-size: 0.8rem; color: #94a3b8; margin-top: 0.4rem; text-align: right;">Photo via <a href="{img_meta['author_url']}" target="_blank" rel="noopener noreferrer" style="color: #64748b;">{photo_author_esc} on Unsplash</a></p>
       </div>
 
-      <!-- AdSense Responsive Top Banner -->
-      <div class="ad-slot-box">
-        <span class="ad-label">Advertisement</span>
-        <p style="color:#94a3b8; font-size:0.85rem;">[Google AdSense Responsive Banner Slot: 728x90 / Auto]</p>
-      </div>
-
       <div class="article-content">
 {sections_html}
-        <!-- Mid-Article Ad Placement -->
-        <div class="ad-slot-box">
-          <span class="ad-label">Advertisement</span>
-          <p style="color:#94a3b8; font-size:0.85rem;">[Google AdSense In-Article Responsive Slot]</p>
-        </div>
-
 {faqs_html}
       </div>
 
@@ -656,6 +645,14 @@ def main() -> int:
 
     today_iso = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
     article_html = build_article_html(article, img_meta, today_iso)
+
+    # Enforce minimum word count guard so thin pages are never published
+    m_body = re.search(r'<div class="article-content">(.*?)<div class="author-bio">', article_html, re.S)
+    word_count = len(re.sub(r"<[^>]+>", " ", m_body.group(1) if m_body else article_html).split())
+    print(f"      -> Verified article word count: {word_count} words", flush=True)
+    if word_count < 850:
+        raise RuntimeError(f"Generated article too thin ({word_count} words < 850 minimum). Aborting publish.")
+
     article_path = os.path.join(ARTICLES_DIR, f"{slug}.html")
     with open(article_path, "w", encoding="utf-8") as f:
         f.write(article_html)

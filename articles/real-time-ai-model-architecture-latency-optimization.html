@@ -76,12 +76,6 @@
         <p style="font-size: 0.8rem; color: #94a3b8; margin-top: 0.4rem; text-align: right;">Photo via <a href="https://unsplash.com/@steve_j" target="_blank" rel="noopener noreferrer" style="color: #64748b;">Steve A Johnson on Unsplash</a></p>
       </div>
 
-      <!-- AdSense Responsive Top Banner -->
-      <div class="ad-slot-box">
-        <span class="ad-label">Advertisement</span>
-        <p style="color:#94a3b8; font-size:0.85rem;">[Google AdSense Responsive Banner Slot: 728x90 / Auto]</p>
-      </div>
-
       <div class="article-content">
         <h2>The Paradigm Shift Toward Sub-Second AI Inference</h2>
         <p>For years, generative artificial intelligence and large language models were characterized by high latency. Waiting two to five seconds for a multi-paragraph completion was deemed acceptable for batch processing or asynchronous content generation. However, the maturation of real-time AI models in 2026 has fundamentally altered latency expectations. Applications now require sub-hundred-millisecond response times to power live voice translation, real-time spatial computing overlays, and high-frequency automated decision engines.</p><p>Achieving this level of responsiveness requires a radical departure from traditional autoregressive generation patterns. Developers must rethink everything from model weights and quantization strategies to the underlying network transport protocols. Moving away from standard REST APIs toward bidirectional streaming protocols like WebSockets or gRPC is only the first step. The true bottleneck lies within memory bandwidth, compute graph execution, and hardware memory affinity.</p>
@@ -111,12 +105,15 @@ asyncio.run(stream_inference([101, 2054, 2003]))</code></pre>
         <h2>Observability and Latency Profiling in Production</h2>
         <p>Deploying a real-time AI model without granular telemetry is a recipe for silent performance degradation. Standard application performance monitoring (APM) tools often fail to capture the microscopic timing variations inherent in neural network execution.</p><p>Production environments must track specific metrics:</p><ul><li><strong>Time to First Token (TTFT):</strong> Measures the initial responsiveness of the pipeline before streaming begins.</li><li><strong>Inter-Token Latency (ITL):</strong> Monitors the stability and pacing of the subsequent token generation stream.</li><li><strong>GPU Thermal Throttling & Power Draw:</strong> Identifies hardware-level bottlenecks caused by sustained high-frequency workloads.</li></ul><p>Integrating Prometheus exporters directly with your inference server runtimes ensures that anomalies are flagged before user experience degrades.</p>
 
-
-        <!-- Mid-Article Ad Placement -->
-        <div class="ad-slot-box">
-          <span class="ad-label">Advertisement</span>
-          <p style="color:#94a3b8; font-size:0.85rem;">[Google AdSense In-Article Responsive Slot]</p>
-        </div>
+        
+        <h2>Quantization Trade-Offs and Hardware Memory Bandwidth Limits</h2>
+        <p>Serving modern foundation models at real-time conversational latency requires navigating a fundamental hardware constraint: autoregressive token generation is heavily <strong>memory-bandwidth bound</strong>, not compute bound. During the decode phase, every single output token requires streaming billions of model weights from High Bandwidth Memory (HBM) into GPU SRAM registers.</p>
+        <p>To accelerate Tokens Per Second (TPS) and reduce Time to First Token (TTFT) simultaneously, production inference teams combine FP8/INT4 weight quantization (such as AWQ or GPTQ) with speculative decoding. In speculative decoding, a compact 0.5B–1.5B draft model predicts four to six candidate tokens ahead in milliseconds, while the larger target model validates all candidate tokens in a single parallel forward pass—achieving 2.0x to 2.8x decoding speedups with zero mathematical degradation in output quality.</p>
+        <ul>
+          <li><strong>Continuous Batching:</strong> Eliminates GPU idle bubbles by dynamically inserting incoming user requests into active GPU slots at token-step boundaries rather than waiting for long responses to finish.</li>
+          <li><strong>Prefix Caching:</strong> Stores shared system prompts, tool schemas, and RAG policy headers in precomputed KV-cache blocks so repeated requests skip prefill computation altogether.</li>
+          <li><strong>Streaming SSE Delivery:</strong> Always stream tokens via Server-Sent Events (SSE) so end users see the opening sentence within 250ms, dramatically improving perceived responsiveness even for longer technical outputs.</li>
+        </ul>
 
         <h2>Frequently Asked Questions</h2>
         <h3>What is the primary bottleneck in real-time AI model inference?</h3>

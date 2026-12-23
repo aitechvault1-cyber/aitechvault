@@ -76,12 +76,6 @@
         <p style="font-size: 0.8rem; color: #94a3b8; margin-top: 0.4rem; text-align: right;">Photo via <a href="https://unsplash.com/@tvick" target="_blank" rel="noopener noreferrer" style="color: #64748b;">Taylor Vick on Unsplash</a></p>
       </div>
 
-      <!-- AdSense Responsive Top Banner -->
-      <div class="ad-slot-box">
-        <span class="ad-label">Advertisement</span>
-        <p style="color:#94a3b8; font-size:0.85rem;">[Google AdSense Responsive Banner Slot: 728x90 / Auto]</p>
-      </div>
-
       <div class="article-content">
         <h2>The 100kW+ Thermal Wall: Why Air Cooling Fails Next-Gen AI Clusters</h2>
         <p>The rapid acceleration of high-performance artificial intelligence model training and real-time inference workloads has fundamentally transformed data center infrastructure requirements. Modern enterprise accelerators and multi-chip modules (MCMs) now exhibit thermal design power (TDP) envelopes exceeding 1,000 watts per package. When deployed across high-density 2U and 4U chassis within an ultra-dense server cluster, total rack power consumption routinely breaches 100 kW to 120 kW per cabinet—a stark contrast to legacy enterprise IT racks designed for 8 kW to 15 kW.</p><p>Traditional forced-air cooling systems rely on high-CFM (cubic feet per minute) computer room air handler (CRAH) units pushing chilled air through raised floors or hot/cold aisle containment corridors. However, air is a remarkably inefficient thermal transport medium. Air possesses a volumetric heat capacity of approximately 1.2 kJ/m³K, whereas water exhibits a volumetric heat capacity of roughly 4,184 kJ/m³K—nearly 3,500 times greater than air. As thermal density scales past 35 kW per rack, forced-air velocity requirements induce massive acoustic vibration, consume exponential amounts of fan power (exacerbating the parasitic load of the facility), and suffer from rapid thermal saturation.</p><p>To prevent catastrophic junction-temperature thermal throttling (typically triggered at 85°C to 95°C on Silicon dies), cloud platform providers and infrastructure architects must shift from air-assisted convective cooling to hydronic liquid cooling strategies. Implementing liquid-to-liquid and liquid-to-air cooling architectures is no longer an incremental optimization; it is a physical imperative for sustained gigawatt-scale AI computing.</p>
@@ -100,13 +94,6 @@
 
         <h2>Operational Engineering: Fluid Maintenance, De-aeration, and Failure Modes</h2>
         <p>Maintaining liquid cooling infrastructure over a multi-year operational lifecycle requires strict chemical regime management and preventative maintenance protocols. Failure to enforce fluid quality standards leads to three primary physical failure modes: galvanic corrosion, biological bio-fouling, and micro-channel clogging.</p><p><strong>Galvanic Corrosion Prevention:</strong> When dissimilar metals—such as copper cold plates and aluminum manifolds—are connected within the same fluid loop, an electrochemical potential difference is created. Without proper dielectric isolation and chemical inhibitors (such as azole-based corrosion inhibitors), copper ions migrate and deposit onto aluminum surfaces, causing rapid pitting and structural pipe failure. Systems must enforce strict metallurgy guidelines, preferring all-copper or stainless steel secondary fluid paths.</p><p><strong>De-aeration and Fluid Filtration:</strong> Dissolved micro-bubbles in liquid loops reduce fluid heat capacity and induce mechanical cavitation within CDU pump impellers. Automated inline micro-bubble air separators, combined with periodic particulate fluid flushing through 5-micron filter elements, ensure high fluid purity. Facility engineers must schedule quarterly lab assays of fluid samples to test pH levels, reserve alkalinity, particle counts, and electrical conductivity.</p>
-
-
-        <!-- Mid-Article Ad Placement -->
-        <div class="ad-slot-box">
-          <span class="ad-label">Advertisement</span>
-          <p style="color:#94a3b8; font-size:0.85rem;">[Google AdSense In-Article Responsive Slot]</p>
-        </div>
 
         <h2>Frequently Asked Questions</h2>
         <h3>What is the primary difference between single-phase and two-phase immersion cooling?</h3>
