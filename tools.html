@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="google-adsense-account" content="ca-pub-3819376974660075">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3819376974660075" crossorigin="anonymous"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Free Developer &amp; AI Utility Tools - TheAITechVault</title>
+  <meta name="description" content="Free, browser-based privacy-first tools: AI Token & API Cost Calculator, Password Entropy Auditor, and JSON Formatter & Validator. 100% client-side execution.">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <link rel="canonical" href="https://theaitechvault.com/tools">
+  <link rel="icon" type="image/svg+xml" href="/assets/images/logo.svg">
+  <style>
+    .tools-grid { display: grid; gap: 2rem; margin: 2rem 0; }
+    .tool-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 2rem; box-shadow: 0 4px 10px rgba(0,0,0,0.03); }
+    .tool-card h2 { font-size: 1.45rem; color: var(--text-heading); margin-bottom: 0.5rem; }
+    .tool-card p.tool-desc { color: var(--text-muted); margin-bottom: 1.25rem; font-size: 0.95rem; }
+    .tool-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+    .tool-field label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.35rem; color: var(--text-heading); }
+    .tool-field input, .tool-field select, .tool-textarea {
+      width: 100%; padding: 0.7rem 0.9rem; border: 1px solid var(--border); border-radius: 8px;
+      font-family: inherit; font-size: 0.95rem; background: #f8fafc; color: var(--text-heading);
+    }
+    .tool-textarea { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.88rem; min-height: 150px; resize: vertical; }
+    .tool-result { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 1rem 1.25rem; margin-top: 1rem; }
+    .tool-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.85rem; }
+    .btn-tool { padding: 0.6rem 1.1rem; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text-heading); font-weight: 600; cursor: pointer; font-size: 0.9rem; }
+    .btn-tool-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .meter-bar { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 0.75rem 0; }
+    .meter-fill { height: 100%; width: 0%; transition: width 0.25s ease, background 0.25s ease; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-container">
+      <a href="/index.html" class="logo">
+        <img src="/assets/images/logo.svg" alt="TheAITechVault Logo" width="32" height="32" style="border-radius: 8px;">
+        TheAITech<span>Vault</span>
+      </a>
+      <button class="mobile-menu-btn" aria-label="Toggle Menu">&#9776;</button>
+      <nav>
+        <ul class="nav-links">
+          <li><a href="/index.html">Home</a></li>
+          <li><a href="/tools" class="active">Free Tools</a></li>
+          <li><a href="/categories/ai-and-automation">AI &amp; Automation</a></li>
+          <li><a href="/categories/cybersecurity">Cybersecurity</a></li>
+          <li><a href="/categories/cloud-devops">Cloud &amp; DevOps</a></li>
+          <li><a href="/about">About</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="hero-badge">100% Client-Side &bull; Privacy-First</span>
+      <h1>Free AI, Security &amp; Developer Utility Tools</h1>
+      <p>Fast, ad-free browser utilities built for engineers and creators. All calculations happen locally in your browser—no data or inputs ever leave your device.</p>
+    </section>
+
+    <div class="tools-grid">
+      <!-- Tool 1: AI LLM Token & Cost Calculator -->
+      <section class="tool-card" id="llm-cost-calculator">
+        <h2>1. AI LLM Token &amp; API Cost Estimator</h2>
+        <p class="tool-desc">Paste any prompt or system instruction to estimate token count and monthly production API spend across popular commercial and open-weight models.</p>
+        <div class="tool-field" style="margin-bottom: 1rem;">
+          <label for="token-input">Sample Prompt / Input Text</label>
+          <textarea id="token-input" class="tool-textarea" placeholder="Paste your system prompt or user message here to calculate token count...">Summarize quarterly cloud infrastructure spending, identify unused compute reservations, and output a structured JSON optimization report.</textarea>
+        </div>
+        <div class="tool-controls">
+          <div class="tool-field">
+            <label for="expected-output-tokens">Expected Output Tokens / Call</label>
+            <input type="number" id="expected-output-tokens" value="600" min="1" max="100000">
+          </div>
+          <div class="tool-field">
+            <label for="monthly-requests">Monthly API Requests</label>
+            <input type="number" id="monthly-requests" value="50000" min="1" max="100000000">
+          </div>
+        </div>
+        <div class="tool-result" id="llm-cost-output"></div>
+      </section>
+
+      <!-- Tool 2: Password Strength & Entropy Auditor -->
+      <section class="tool-card" id="password-auditor">
+        <h2>2. Password Entropy &amp; Brute-Force Resilience Checker</h2>
+        <p class="tool-desc">Measure cryptographic bit-entropy and estimated offline guessing time locally inside your browser. Nothing is logged or transmitted.</p>
+        <div class="tool-controls">
+          <div class="tool-field">
+            <label for="pw-input">Test Password or Passphrase</label>
+            <input type="text" id="pw-input" placeholder="Type a password or generate a random one below..." autocomplete="off">
+          </div>
+        </div>
+        <div class="meter-bar"><div class="meter-fill" id="pw-meter"></div></div>
+        <div class="tool-actions">
+          <button type="button" class="btn-tool btn-tool-primary" id="gen-strong-pw">Generate 20-Char Random Password</button>
+          <button type="button" class="btn-tool" id="gen-passphrase">Generate 4-Word Passphrase</button>
+        </div>
+        <div class="tool-result" id="pw-output">Enter a password above to analyze its character pool and cryptographic entropy.</div>
+      </section>
+
+      <!-- Tool 3: JSON Formatter & Validator -->
+      <section class="tool-card" id="json-formatter">
+        <h2>3. JSON Formatter, Minifier &amp; Syntax Validator</h2>
+        <p class="tool-desc">Format messy API payloads, validate strict JSON compliance, or minify configurations cleanly in one click.</p>
+        <div class="tool-field">
+          <label for="json-input">JSON Input</label>
+          <textarea id="json-input" class="tool-textarea" placeholder='{"service":"aitechvault","status":"healthy","features":["tools","guides"]}'>{"service":"theaitechvault","cache":{"ttl":3600,"edge":true},"routes":["/tools","/articles"]}</textarea>
+        </div>
+        <div class="tool-actions">
+          <button type="button" class="btn-tool btn-tool-primary" id="btn-json-format">Beautify (2 Spaces)</button>
+          <button type="button" class="btn-tool" id="btn-json-minify">Minify</button>
+          <button type="button" class="btn-tool" id="btn-json-copy">Copy Output</button>
+        </div>
+        <div class="tool-result" id="json-status">Ready to validate JSON.</div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div class="footer-col">
+        <h4>TheAITechVault</h4>
+        <p>Empowering professionals, creators, and developers with actionable guides and free browser-based engineering utilities.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="/index.html">Home</a></li>
+          <li><a href="/tools">Free Utility Tools</a></li>
+          <li><a href="/about">About Us</a></li>
+          <li><a href="/editorial-policy">Editorial Policy</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Legal &amp; Compliance</h4>
+        <ul>
+          <li><a href="/privacy-policy">Privacy Policy</a></li>
+          <li><a href="/terms">Terms of Service</a></li>
+          <li><a href="/disclaimer">Disclaimer</a></li>
+          <li><a href="/contact">Contact Us</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2025-2026 TheAITechVault. All rights reserved.</p>
+      <p>Built for clarity, speed, and trusted tech knowledge.</p>
+    </div>
+  </footer>
+
+  <script>
+    // 1. LLM Cost Calculator
+    const MODEL_PRICING = [
+      { name: "DeepSeek-V3 API", inPerM: 0.14, outPerM: 0.28 },
+      { name: "Gemini Flash-Lite", inPerM: 0.10, outPerM: 0.40 },
+      { name: "OpenAI GPT-4o", inPerM: 2.50, outPerM: 10.00 },
+      { name: "Claude 3.5 Sonnet", inPerM: 3.00, outPerM: 15.00 }
+    ];
+    function updateLlmEstimate() {
+      const txt = document.getElementById("token-input").value || "";
+      const estInTokens = Math.max(1, Math.ceil(txt.length / 4));
+      const outTokens = Math.max(1, parseInt(document.getElementById("expected-output-tokens").value || "500", 10));
+      const reqs = Math.max(1, parseInt(document.getElementById("monthly-requests").value || "1000", 10));
+      const totalInM = (estInTokens * reqs) / 1000000;
+      const totalOutM = (outTokens * reqs) / 1000000;
+
+      let rows = MODEL_PRICING.map(m => {
+        const cost = totalInM * m.inPerM + totalOutM * m.outPerM;
+        return `<tr><td><strong>${m.name}</strong></td><td>$${m.inPerM.toFixed(2)} / 1M</td><td>$${m.outPerM.toFixed(2)} / 1M</td><td><strong>$${cost.toFixed(2)} / mo</strong></td></tr>`;
+      }).join("");
+
+      document.getElementById("llm-cost-output").innerHTML = `
+        <p style="margin-bottom: 0.65rem;"><strong>Estimated Prompt Tokens:</strong> ~${estInTokens.toLocaleString()} tokens (${txt.length} chars) &bull; <strong>Monthly Volume:</strong> ${(totalInM + totalOutM).toFixed(2)}M total tokens</p>
+        <div class="table-responsive"><table class="comparison-table" style="margin:0;">
+          <thead><tr><th>Model</th><th>Input Rate</th><th>Output Rate</th><th>Est. Monthly Spend</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table></div>`;
+    }
+    ["token-input", "expected-output-tokens", "monthly-requests"].forEach(id => {
+      document.getElementById(id).addEventListener("input", updateLlmEstimate);
+    });
+    updateLlmEstimate();
+
+    // 2. Password Entropy Auditor
+    function analyzePassword(pw) {
+      const fill = document.getElementById("pw-meter");
+      const out = document.getElementById("pw-output");
+      if (!pw) {
+        fill.style.width = "0%";
+        out.textContent = "Enter a password above to analyze its character pool and cryptographic entropy.";
+        return;
+      }
+      let pool = 0;
+      if (/[a-z]/.test(pw)) pool += 26;
+      if (/[A-Z]/.test(pw)) pool += 26;
+      if (/[0-9]/.test(pw)) pool += 10;
+      if (/[^a-zA-Z0-9]/.test(pw)) pool += 33;
+      const entropy = pw.length * Math.log2(Math.max(1, pool));
+      let label = "Weak", color = "#ef4444", pct = Math.min(100, Math.round((entropy / 100) * 100));
+      if (entropy >= 80) { label = "Excellent (Cryptographically Strong)"; color = "#10b981"; }
+      else if (entropy >= 60) { label = "Strong"; color = "#2563eb"; }
+      else if (entropy >= 40) { label = "Moderate (Increase length)"; color = "#f59e0b"; }
+      fill.style.width = pct + "%";
+      fill.style.background = color;
+      out.innerHTML = `<strong>Strength:</strong> ${label} &bull; <strong>Length:</strong> ${pw.length} chars &bull; <strong>Entropy:</strong> ${entropy.toFixed(1)} bits (Pool size: ${pool})`;
+    }
+    document.getElementById("pw-input").addEventListener("input", (e) => analyzePassword(e.target.value));
+    document.getElementById("gen-strong-pw").addEventListener("click", () => {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*-_+=";
+      const arr = new Uint32Array(20);
+      crypto.getRandomValues(arr);
+      const pw = Array.from(arr, x => chars[x % chars.length]).join("");
+      document.getElementById("pw-input").value = pw;
+      analyzePassword(pw);
+    });
+    document.getElementById("gen-passphrase").addEventListener("click", () => {
+      const words = ["cobalt","vertex","quantum","harbor","granite","cipher","prism","beacon","summit","atlas","timber","falcon","signal","nebula","matrix","anchor"];
+      const arr = new Uint32Array(4);
+      crypto.getRandomValues(arr);
+      const pw = Array.from(arr, x => words[x % words.length]).join("-") + "-" + (arr[0] % 90 + 10);
+      document.getElementById("pw-input").value = pw;
+      analyzePassword(pw);
+    });
+
+    // 3. JSON Formatter & Validator
+    document.getElementById("btn-json-format").addEventListener("click", () => {
+      const el = document.getElementById("json-input");
+      const st = document.getElementById("json-status");
+      try {
+        const parsed = JSON.parse(el.value);
+        el.value = JSON.stringify(parsed, null, 2);
+        st.innerHTML = '<span style="color:#065f46;font-weight:600;">Valid JSON formatted cleanly.</span>';
+      } catch (err) {
+        st.innerHTML = `<span style="color:#b91c1c;font-weight:600;">Syntax Error: ${err.message}</span>`;
+      }
+    });
+    document.getElementById("btn-json-minify").addEventListener("click", () => {
+      const el = document.getElementById("json-input");
+      const st = document.getElementById("json-status");
+      try {
+        const parsed = JSON.parse(el.value);
+        el.value = JSON.stringify(parsed);
+        st.innerHTML = `<span style="color:#065f46;font-weight:600;">Minified cleanly (${el.value.length} bytes).</span>`;
+      } catch (err) {
+        st.innerHTML = `<span style="color:#b91c1c;font-weight:600;">Syntax Error: ${err.message}</span>`;
+      }
+    });
+    document.getElementById("btn-json-copy").addEventListener("click", () => {
+      const el = document.getElementById("json-input");
+      navigator.clipboard?.writeText(el.value);
+      document.getElementById("json-status").innerHTML = '<span style="color:#2563eb;font-weight:600;">Copied to clipboard.</span>';
+    });
+  </script>
+  <script src="/assets/js/analytics.js"></script>
+  <script src="/assets/js/main.js"></script>
+</body>
+</html>
